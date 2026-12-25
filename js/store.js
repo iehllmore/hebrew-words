@@ -1,5 +1,5 @@
 // Всё хранение — в localStorage с префиксом "hebrew-words:".
-// Ключи: settings, cards, daily, hidden, selected-topics.
+// Ключи: settings, cards, hidden, selected-topics (daily — от старых версий, не используется).
 
 export const PREFIX = "hebrew-words:";
 const APP = "hebrew-words";

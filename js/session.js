@@ -28,7 +28,7 @@ export function start(topicIds, el, bar, onExit) {
   const now = Date.now();
   const active = data.activeWords(topicIds);
   const due = active.filter((w) => srs.isDue(w.id, now)).sort((a, b) => srs.dueTime(a.id) - srs.dueTime(b.id));
-  const fresh = active.filter((w) => !srs.hasCard(w.id)).slice(0, data.newLeft(mode));
+  const fresh = active.filter((w) => !srs.hasCard(w.id)).slice(0, data.newPerLesson(mode));
   const queue = due.map((w) => ({ id: w.id, type: pickType(w), steps: [] }));
   for (const w of fresh) queue.push({ id: w.id, type: "intro", steps: mode === "fast" ? [] : newSteps(w) });
   S = { mode, queue, current: null, done: 0, answers: 0, wrong: 0, onExit, auto: null };
@@ -54,7 +54,7 @@ export function plan(topicIds, mode = data.settings().mode) {
   const active = data.activeWords(topicIds);
   return {
     due: active.filter((w) => srs.isDue(w.id, now)).length,
-    fresh: Math.min(data.newLeft(mode), active.filter((w) => !srs.hasCard(w.id)).length),
+    fresh: Math.min(data.newPerLesson(mode), active.filter((w) => !srs.hasCard(w.id)).length),
   };
 }
 
@@ -102,12 +102,10 @@ function next() {
 
 function answer(item, rating) {
   const word = data.db.words.get(item.id);
-  const wasNew = !srs.hasCard(item.id);
   // Быстрый режим: верный ответ — по «быстрому» планировщику (не раньше завтра).
   // Ошибка и упражнения после ошибки — по обычному, чтобы слово вернулось сегодня.
   const fast = S.mode === "fast" && rating !== Rating.Again && !item.recovery;
   const card = srs.review(item.id, rating, { fast });
-  if (wasNew) data.markNew(item.id);
   S.answers++;
   if (rating === Rating.Again) S.wrong++;
 
@@ -456,16 +454,13 @@ function markKnown(item) {
   const session = S;
   const id = item.id;
   const snap = srs.snapshot(id);
-  const wasNew = !snap;
   srs.review(id, Rating.Easy, { fast: true });
-  if (wasNew) data.markNew(id);
   next();
   toast(t("knownToast"), {
     action: t("undo"),
     ms: 5000,
     onAction: () => {
       srs.restore(id, snap);
-      if (wasNew) data.unmarkNew(id);
       if (S !== session) return;
       S.auto = null;
       if (S.current) S.queue.unshift(S.current);

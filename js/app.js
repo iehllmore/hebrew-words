@@ -93,7 +93,6 @@ function renderTopics() {
   const allChecked = topics.length > 0 && sel.length === topics.length;
   const mode = data.settings().mode === "fast" ? "fast" : "normal";
   const p = session.plan(sel, mode);
-  const max = data.newLimit(mode);
   const modeBtn = (v, key) => `<button type="button" data-mode="${v}" aria-pressed="${mode === v}">${esc(t(key))}</button>`;
   let info;
   if (!sel.length) info = t("chooseTopic");
@@ -109,7 +108,6 @@ function renderTopics() {
         `<span class="topic-body"><span class="topic-title">${esc(t("allTopics"))}</span></span></label>`
       : "") +
     `<div class="topic-list">${rows}</div>` +
-    `<p class="muted small">${esc(t("newPerDayLeft", { n: data.newLeft(mode), max }))}</p>` +
     `</div>` +
     `<div class="bottom-bar"><p class="bar-info">${esc(info)}</p>` +
     `<button type="button" class="btn primary" id="start" ${sel.length && (p.due || p.fresh) ? "" : "disabled"}>${esc(t("start"))}</button></div>`;

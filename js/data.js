@@ -101,35 +101,10 @@ export function activeWords(topicIds) {
   return out;
 }
 
-// ---------- новые слова в день ----------
-function today() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-function daily() {
-  const d = store.get("daily", null);
-  return d && d.date === today() && Array.isArray(d.ids) ? d : { date: today(), ids: [] };
-}
-
-// Лимит свой у каждого режима; слова, начатые сегодня в любом режиме, считаются в обоих.
-export function newLimit(mode = settings().mode) {
+// ---------- новые слова в занятии ----------
+// Дневного лимита нет: каждое занятие берёт следующую порцию новых слов, своя у каждого режима.
+// (Ключи настроек newPerDay / newPerDayFast оставлены прежними, чтобы старые файлы прогресса подходили.)
+export function newPerLesson(mode = settings().mode) {
   const s = settings();
   return Math.max(0, Number(mode === "fast" ? s.newPerDayFast : s.newPerDay) || 0);
-}
-
-export function newLeft(mode = settings().mode) {
-  return Math.max(0, newLimit(mode) - daily().ids.length);
-}
-
-export function unmarkNew(id) {
-  const d = daily();
-  d.ids = d.ids.filter((x) => x !== id);
-  store.set("daily", d);
-}
-
-export function markNew(id) {
-  const d = daily();
-  if (!d.ids.includes(id)) d.ids.push(id);
-  store.set("daily", d);
 }
