@@ -86,6 +86,20 @@ export function toggleMore(button) {
   button.textContent = t(open ? "less" : "more");
   const box = button.nextElementSibling;
   if (box) box.hidden = !open;
+  if (open && box) revealAboveBar(box);
+}
+
+// Раскрытое не должно оставаться под нижней кнопкой: прокручиваем, чтобы было видно.
+// Если не помещается целиком, важнее начало (корень).
+function revealAboveBar(el) {
+  const bar = document.querySelector(".bottom-bar");
+  const top = document.querySelector(".topbar");
+  const limitBottom = (bar ? bar.getBoundingClientRect().top : innerHeight) - 8;
+  const limitTop = (top ? top.getBoundingClientRect().bottom : 0) + 8;
+  const r = el.getBoundingClientRect();
+  let dy = Math.max(0, r.bottom - limitBottom);
+  dy = Math.min(dy, Math.max(0, r.top - limitTop));
+  if (dy > 0) window.scrollBy({ top: dy, behavior: "smooth" });
 }
 
 let toastTimer = null;
