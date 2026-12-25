@@ -400,7 +400,6 @@ function act(action, item) {
     render(false);
     toast(t("listenOffHour"), {
       action: t("undo"),
-      ms: 5000,
       onAction: () => {
         data.saveSettings({ noListenUntil: before });
         if (S && S.current === item && item.phase === "ask") {
@@ -458,7 +457,6 @@ function markKnown(item) {
   next();
   toast(t("knownToast"), {
     action: t("undo"),
-    ms: 5000,
     onAction: () => {
       srs.restore(id, snap);
       if (S !== session) return;

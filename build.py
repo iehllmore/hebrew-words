@@ -30,12 +30,13 @@ MANIFEST = AUDIO_DIR / "manifest.json"
 REQUIRED = ["id", "he", "ru"]
 OPTIONAL = ["nikud", "translit", "grammar", "emoji", "example", "example_ru",
             "say", "en", "translit_en", "grammar_en", "example_en",
-            "root", "example2", "example2_ru", "example2_en"]
+            "root", "example2", "example2_ru", "example2_en",
+            "alt_ru", "alt_en", "example3", "example3_ru", "example3_en"]
 KNOWN = REQUIRED + OPTIONAL
 # Поля, которые попадают на сайт (say нужен только для озвучки).
 SITE_FIELDS = [c for c in KNOWN if c != "say"]
 # Примеры, которые озвучиваются: колонка, суффикс mp3, поле на сайте.
-EXAMPLES = [("example", "_ex", "audio_ex"), ("example2", "_ex2", "audio_ex2")]
+EXAMPLES = [("example", "_ex", "audio_ex"), ("example2", "_ex2", "audio_ex2"), ("example3", "_ex3", "audio_ex3")]
 
 ID_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 NIKUD_RE = re.compile(r"[֑-ׇ]")

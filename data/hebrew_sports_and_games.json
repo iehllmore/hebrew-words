@@ -39,9 +39,15 @@
   "example2": "צפינו במשחק עד הדקה האחרונה.",
   "example2_ru": "Мы смотрели матч до последней минуты.",
   "example2_en": "We watched the match until the very last minute.",
+  "alt_ru": "актёрская игра",
+  "alt_en": "acting, performance",
+  "example3": "המשחק שלה בסרט הזה היה מרגש מאוד.",
+  "example3_ru": "Её актёрская игра в этом фильме была очень трогательной.",
+  "example3_en": "Her acting in this movie was very moving.",
   "audio": "3f5ba1d709",
   "audio_ex": "504783d8a3",
-  "audio_ex2": "5d3a0d089d"
+  "audio_ex2": "5d3a0d089d",
+  "audio_ex3": "9e5454a0a4"
  },
  {
   "id": "sports-003",
@@ -105,9 +111,15 @@
   "example2": "התחרות השנה הייתה צמודה במיוחד.",
   "example2_ru": "Соревнование в этом году было особенно напряжённым.",
   "example2_en": "This year's competition was especially close.",
+  "alt_ru": "конкуренция (на рынке)",
+  "alt_en": "market competition",
+  "example3": "יש היום תחרות גדולה בין חברות ההייטק.",
+  "example3_ru": "Сегодня существует большая конкуренция между хайтек-компаниями.",
+  "example3_en": "There is strong competition between high-tech companies today.",
   "audio": "8ef50252ae",
   "audio_ex": "e0a21726af",
-  "audio_ex2": "163afc784a"
+  "audio_ex2": "163afc784a",
+  "audio_ex3": "1cd118e121"
  },
  {
   "id": "sports-006",
@@ -149,9 +161,15 @@
   "example2": "אחרי האימון אני תמיד שותה הרבה מים.",
   "example2_ru": "После тренировки я всегда пью много воды.",
   "example2_en": "After a workout I always drink a lot of water.",
+  "alt_ru": "коучинг; военные учения",
+  "alt_en": "coaching; military drill",
+  "example3": "הוא עבר קורס לאימון אישי ועסקי.",
+  "example3_ru": "Он прошёл курс по личному и бизнес-коучингу.",
+  "example3_en": "He completed a course in personal and business coaching.",
   "audio": "06605aad4f",
   "audio_ex": "31e3bedbd8",
-  "audio_ex2": "c23ac10c80"
+  "audio_ex2": "c23ac10c80",
+  "audio_ex3": "f6c842cfa7"
  },
  {
   "id": "sports-008",
@@ -259,9 +277,15 @@
   "example2": "הגביע מוצג בארון הזכוכית של המועדון.",
   "example2_ru": "Кубок выставлен в стеклянной витрине клуба.",
   "example2_en": "The trophy is displayed in the club's glass cabinet.",
+  "alt_ru": "бокал; стаканчик (йогурта, мороженого)",
+  "alt_en": "wine glass; cup of yogurt / ice cream cone",
+  "example3": "קניתי בסופר שני גביעים של יוגורט וגביע קוטג'.",
+  "example3_ru": "Я купила в супермаркете два стаканчика йогурта и баночку коттеджа.",
+  "example3_en": "I bought two cups of yogurt and a tub of cottage cheese at the supermarket.",
   "audio": "136898955c",
   "audio_ex": "81d597abc6",
-  "audio_ex2": "7b74300926"
+  "audio_ex2": "7b74300926",
+  "audio_ex3": "2ff366ed84"
  },
  {
   "id": "sports-013",
@@ -302,9 +326,15 @@
   "example2": "ההפסד הכואב לא שבר את הרוח של הקבוצה.",
   "example2_ru": "Обидное поражение не сломило дух команды.",
   "example2_en": "The painful loss did not break the team's spirit.",
+  "alt_ru": "убыток, финансовая потеря",
+  "alt_en": "financial loss",
+  "example3": "החברה סיימה את השנה בהפסד כספי.",
+  "example3_ru": "Компания закончила год с финансовым убытком.",
+  "example3_en": "The company ended the year with a financial loss.",
   "audio": "c88afcf5a0",
   "audio_ex": "1837a6ff58",
-  "audio_ex2": "f42e307b2c"
+  "audio_ex2": "f42e307b2c",
+  "audio_ex3": "00d38149f1"
  },
  {
   "id": "sports-015",
@@ -330,25 +360,31 @@
  },
  {
   "id": "sports-016",
-  "he": "תיקו / שוויון",
+  "he": "תיקו, שוויון",
   "ru": "ничья",
-  "nikud": "תֵּיקוּ / שִׁוְיוֹן",
-  "translit": "тЭйко / шивьОн",
+  "nikud": "תֵּיקוּ, שִׁוְיוֹן",
+  "translit": "тЭйко, шивьОн",
   "grammar": "ז'",
   "emoji": "🤝",
   "example": "המשחק הסתיים בתיקו אפס אפס.",
   "example_ru": "Матч закончился вничью ноль-ноль.",
   "en": "draw, tie",
-  "translit_en": "téyko / shivyón",
+  "translit_en": "téyko, shivyón",
   "grammar_en": "ז'",
   "example_en": "The match ended in a zero-zero draw.",
   "root": "ש-ו-ה",
   "example2": "השער בדקה התשעים הביא לשוויון.",
   "example2_ru": "Гол на девяностой минуте принёс ничью.",
   "example2_en": "The goal in the ninetieth minute brought a tie.",
-  "audio": "3a4e8fa842",
+  "alt_ru": "равенство (прав, возможностей — для שוויון)",
+  "alt_en": "equality (for שוויון)",
+  "example3": "חשוב לשמור על שוויון הזדמנויות בעבודה.",
+  "example3_ru": "Важно соблюдать равенство возможностей на работе.",
+  "example3_en": "It is important to maintain equal opportunities at work.",
+  "audio": "1a51321cd7",
   "audio_ex": "193ccaeaac",
-  "audio_ex2": "ee999bafa0"
+  "audio_ex2": "ee999bafa0",
+  "audio_ex3": "b20814a916"
  },
  {
   "id": "sports-017",
@@ -421,13 +457,13 @@
   "he": "כדוריד",
   "ru": "гандбол",
   "nikud": "כַּדּוּר יָד",
-  "translit": "кадурьЯд / кадУр яд",
+  "translit": "кадурьЯд, кадУр яд",
   "grammar": "ז'",
   "emoji": "🤾",
   "example": "אחי משחק כדוריד בקבוצה מקומית.",
   "example_ru": "Мой брат играет в гандбол в местной команде.",
   "en": "handball",
-  "translit_en": "kaduryád / kadúr yád",
+  "translit_en": "kaduryád, kadúr yád",
   "grammar_en": "ז'",
   "example_en": "My brother plays handball on a local team.",
   "root": "כ-ד-ר / י-ד",
@@ -763,9 +799,15 @@
   "example2": "טיפוס מחזק מאוד את הידיים ואת הגב.",
   "example2_ru": "Скалолазание очень укрепляет руки и спину.",
   "example2_en": "Climbing greatly strengthens the arms and back.",
+  "alt_ru": "тип (человека), характер",
+  "alt_en": "type of person, character",
+  "example3": "הוא טיפוס מעניין מאוד, אף פעם לא משעמם איתו.",
+  "example3_ru": "Он очень интересный тип, с ним никогда не скучно.",
+  "example3_en": "He's a very interesting character, it's never boring with him.",
   "audio": "6bd0ad9512",
   "audio_ex": "771867c63b",
-  "audio_ex2": "4f54b1e85c"
+  "audio_ex2": "4f54b1e85c",
+  "audio_ex3": "46af655614"
  },
  {
   "id": "sports-036",
@@ -959,9 +1001,15 @@
   "example2": "נרשמתי למרוץ של עשרה קילומטרים.",
   "example2_ru": "Я записалась на забег на десять километров.",
   "example2_en": "I signed up for a ten-kilometer race.",
+  "alt_ru": "гонка (в перен. смысле: предвыборная, крысиные бега)",
+  "alt_en": "race (figurative: rat race, election race)",
+  "example3": "לפעמים צריך לעצור רגע ולצאת ממרוץ החיים.",
+  "example3_ru": "Иногда нужно остановиться на секунду и вырваться из жизненной гонки.",
+  "example3_en": "Sometimes you need to pause and step out of the rat race.",
   "audio": "cdebe78b9b",
   "audio_ex": "704f5a95dd",
-  "audio_ex2": "179ad156d7"
+  "audio_ex2": "179ad156d7",
+  "audio_ex3": "41ae78e619"
  },
  {
   "id": "sports-045",
@@ -1024,9 +1072,15 @@
   "example2": "המאמן הכניס שחקן מחליף במחצית השנייה.",
   "example2_ru": "Тренер выпустил запасного игрока во втором тайме.",
   "example2_en": "The coach brought on a substitute player in the second half.",
+  "alt_ru": "актёр",
+  "alt_en": "actor",
+  "example3": "הוא שחקן מפורסם ששיחק בהרבה סרטים וסדרות.",
+  "example3_ru": "Он известный актёр, который снялся во многих фильмах и сериалах.",
+  "example3_en": "He is a famous actor who has acted in many movies and series.",
   "audio": "5de209b6a5",
   "audio_ex": "6b466a59bb",
-  "audio_ex2": "e5dfd27f0c"
+  "audio_ex2": "e5dfd27f0c",
+  "audio_ex3": "2e95d6de73"
  },
  {
   "id": "sports-048",
@@ -1068,9 +1122,15 @@
   "example2": "השוערת עצרה שני פנדלים רצופים.",
   "example2_ru": "Вратарь (ж.) отбила два пенальти подряд.",
   "example2_en": "The goalkeeper saved two penalties in a row.",
+  "alt_ru": "привратник, швейцар",
+  "alt_en": "doorman, gatekeeper",
+  "example3": "השוער בכניסה למלון עזר לנו עם המזוודות.",
+  "example3_ru": "Швейцар у входа в отель помог нам с чемоданами.",
+  "example3_en": "The doorman at the hotel entrance helped us with our suitcases.",
   "audio": "dcaf681058",
   "audio_ex": "f49b1782e0",
-  "audio_ex2": "31e6d21413"
+  "audio_ex2": "31e6d21413",
+  "audio_ex3": "4fa88e3ea4"
  },
  {
   "id": "sports-050",
@@ -1096,23 +1156,23 @@
  },
  {
   "id": "sports-051",
-  "he": "רץ / אצן",
+  "he": "רץ, אצן",
   "ru": "бегун",
-  "nikud": "רָץ / אָצָן",
-  "translit": "рАц / ацАн",
+  "nikud": "רָץ, אָצָן",
+  "translit": "рАц, ацАн",
   "grammar": "ז', רצים / אצנים",
   "emoji": "🏃",
   "example": "הרץ הגיע לקו הסיום ראשון.",
   "example_ru": "Бегун пришёл к финишу первым.",
   "en": "runner",
-  "translit_en": "ráts / atsán",
+  "translit_en": "ráts, atsán",
   "grammar_en": "ז', pl. רצים / אצנים",
   "example_en": "The runner reached the finish line first.",
   "root": "ר-ו-ץ / א-ו-ץ",
   "example2": "האצן התאמן על הזינוק שלו במשך שבועות.",
   "example2_ru": "Спринтер неделями отрабатывал свой старт.",
   "example2_en": "The sprinter practiced his start for weeks.",
-  "audio": "b9c84037b8",
+  "audio": "3d04f763f7",
   "audio_ex": "2fdf2ddc0d",
   "audio_ex2": "8c585f364a"
  },
@@ -1178,9 +1238,15 @@
   "example2": "שני היריבים לחצו ידיים בסוף הקרב.",
   "example2_ru": "Оба соперника пожали руки в конце поединка.",
   "example2_en": "Both opponents shook hands at the end of the bout.",
+  "alt_ru": "оппонент (в политике, споре)",
+  "alt_en": "political opponent, adversary",
+  "example3": "שני היריבים הפוליטיים התעמתו בשידור חי.",
+  "example3_ru": "Два политических оппонента спорили в прямом эфире.",
+  "example3_en": "The two political opponents clashed on live television.",
   "audio": "51bb402a07",
   "audio_ex": "411b3cbe2d",
-  "audio_ex2": "cf63269ea2"
+  "audio_ex2": "cf63269ea2",
+  "audio_ex3": "8a9e644eaf"
  },
  {
   "id": "sports-055",
@@ -1200,9 +1266,15 @@
   "example2": "המתחרה הצעירה הפתיעה את כולם.",
   "example2_ru": "Молодая участница удивила всех.",
   "example2_en": "The young competitor surprised everyone.",
+  "alt_ru": "конкурент (в бизнесе)",
+  "alt_en": "business competitor",
+  "example3": "המתחרים שלנו הורידו את המחירים השבוע.",
+  "example3_ru": "Наши конкуренты снизили цены на этой неделе.",
+  "example3_en": "Our competitors lowered their prices this week.",
   "audio": "dc5c0360e1",
   "audio_ex": "56d3b6b965",
-  "audio_ex2": "250268473e"
+  "audio_ex2": "250268473e",
+  "audio_ex3": "5cbb376acf"
  },
  {
   "id": "sports-056",
@@ -1222,9 +1294,15 @@
   "example2": "האלוף הגן על התואר שלו בהצלחה.",
   "example2_ru": "Чемпион успешно защитил свой титул.",
   "example2_en": "The champion successfully defended his title.",
+  "alt_ru": "генерал-майор (в ЦАХАЛе); мастер, ас (разг.)",
+  "alt_en": "Major General (IDF); ace, pro (slang)",
+  "example3": "תודה שתיקנת לי את המחשב, אתה פשוט אלוף!",
+  "example3_ru": "Спасибо, что починил мне компьютер, ты просто профи!",
+  "example3_en": "Thanks for fixing my computer, you're an absolute legend!",
   "audio": "b13fae562d",
   "audio_ex": "536a05a4cb",
-  "audio_ex2": "1494d947f5"
+  "audio_ex2": "1494d947f5",
+  "audio_ex3": "889db093de"
  },
  {
   "id": "sports-057",
@@ -1244,9 +1322,15 @@
   "example2": "המאמנת שלי מתקנת לי את היציבה בכל תרגיל.",
   "example2_ru": "Моя тренер поправляет мне осанку на каждом упражнении.",
   "example2_en": "My coach corrects my posture in every exercise.",
+  "alt_ru": "коуч (личный, карьерный)",
+  "alt_en": "coach (life/career coach)",
+  "example3": "היא עובדת כמאמנת אישית ועוזרת לאנשים למצוא עבודה.",
+  "example3_ru": "Она работает личным коучем и помогает людям найти работу.",
+  "example3_en": "She works as a personal coach and helps people find jobs.",
   "audio": "873745c822",
   "audio_ex": "e248b073d0",
-  "audio_ex2": "b6c5a93b99"
+  "audio_ex2": "b6c5a93b99",
+  "audio_ex3": "4e6c3a2cf8"
  },
  {
   "id": "sports-058",
@@ -1266,9 +1350,15 @@
   "example2": "הקהל לא הסכים עם ההחלטה של השופט.",
   "example2_ru": "Публика не согласилась с решением судьи.",
   "example2_en": "The crowd disagreed with the referee's decision.",
+  "alt_ru": "судья (в суде)",
+  "alt_en": "judge (in court)",
+  "example3": "השופטת בבית המשפט שמעה את שני הצדדים.",
+  "example3_ru": "Судья в суде выслушала обе стороны.",
+  "example3_en": "The judge in court heard both sides.",
   "audio": "620b4c1b8e",
   "audio_ex": "ef70b6b079",
-  "audio_ex2": "090aec462e"
+  "audio_ex2": "090aec462e",
+  "audio_ex3": "4d3dae8e3c"
  },
  {
   "id": "sports-059",
@@ -1288,9 +1378,15 @@
   "example2": "האוהדים שרו שירים לאורך כל המשחק.",
   "example2_ru": "Болельщики пели песни на протяжении всего матча.",
   "example2_en": "The fans sang songs throughout the entire match.",
+  "alt_ru": "сторонник, сочувствующий",
+  "alt_en": "supporter, sympathizer",
+  "example3": "הכתבה הציגה את הנושא בצורה אוהדת מאוד.",
+  "example3_ru": "Статья представила эту тему очень благожелательно.",
+  "example3_en": "The article presented the topic in a very sympathetic way.",
   "audio": "0a9dc0b3e5",
   "audio_ex": "f8efc6d4e2",
-  "audio_ex2": "57c8eaff48"
+  "audio_ex2": "57c8eaff48",
+  "audio_ex3": "48179e479e"
  },
  {
   "id": "sports-060",
@@ -1310,9 +1406,15 @@
   "example2": "איזו קבוצה את אוהדת?",
   "example2_ru": "За какую команду ты болеешь?",
   "example2_en": "Which team do you support?",
+  "alt_ru": "группа (людей, в WhatsApp, учебная)",
+  "alt_en": "group (people, WhatsApp, study group)",
+  "example3": "פתחתי קבוצה בוואטסאפ לכל התלמידים מהקורס.",
+  "example3_ru": "Я создала группу в WhatsApp для всех студентов с курса.",
+  "example3_en": "I created a WhatsApp group for all the students in the course.",
   "audio": "f85a92c242",
   "audio_ex": "929379c208",
-  "audio_ex2": "1dac35b3a0"
+  "audio_ex2": "1dac35b3a0",
+  "audio_ex3": "6a0fb6f42b"
  },
  {
   "id": "sports-061",
@@ -1420,9 +1522,15 @@
   "example2": "המגרש מואר גם בשעות הערב.",
   "example2_ru": "Площадка освещается и в вечерние часы.",
   "example2_en": "The court is lit in the evening hours as well.",
+  "alt_ru": "земельный участок; парковка (מגרש חניה)",
+  "alt_en": "plot of land; parking lot (מגרש חניה)",
+  "example3": "חיפשנו מקום פנוי במגרש החניה ליד התחנה.",
+  "example3_ru": "Мы искали свободное место на парковке возле станции.",
+  "example3_en": "We looked for a free spot in the parking lot near the station.",
   "audio": "6b95efeed3",
   "audio_ex": "73ae756024",
-  "audio_ex2": "a5c5e23fe2"
+  "audio_ex2": "a5c5e23fe2",
+  "audio_ex3": "f6d53e2412"
  },
  {
   "id": "sports-066",
@@ -1442,9 +1550,15 @@
   "example2": "הוא הבקיע את השער הראשון שלו העונה.",
   "example2_ru": "Он забил свой первый гол в этом сезоне.",
   "example2_en": "He scored his first goal of the season.",
+  "alt_ru": "ворота здания/вход; обложка; курс валюты",
+  "alt_en": "gate/entrance; cover; exchange rate",
+  "example3": "מה שער הדולר היום? וגם באיזה שער עולים למטוס?",
+  "example3_ru": "Какой сегодня курс доллара? И у какого выхода посадка на самолёт?",
+  "example3_en": "What is the dollar exchange rate today? And which gate do we board at?",
   "audio": "f47a1a35c9",
   "audio_ex": "af05952d1f",
-  "audio_ex2": "8f5560c3d4"
+  "audio_ex2": "8f5560c3d4",
+  "audio_ex3": "32994a08ce"
  },
  {
   "id": "sports-067",
@@ -1464,9 +1578,15 @@
   "example2": "מתחנו את הרשת לפני שהתחלנו לשחק כדורעף.",
   "example2_ru": "Мы натянули сетку перед тем, как начать играть в волейбол.",
   "example2_en": "We stretched the net before starting to play volleyball.",
+  "alt_ru": "сеть (интернет, торговая сеть)",
+  "alt_en": "network, the web; retail chain",
+  "example3": "הסרטון הזה הפך לוויראלי ברשת תוך שעות.",
+  "example3_ru": "Это видео стало вирусным в сети за несколько часов.",
+  "example3_en": "This video went viral online within hours.",
   "audio": "b5c307e056",
   "audio_ex": "64fe0da7ed",
-  "audio_ex2": "7162645afc"
+  "audio_ex2": "7162645afc",
+  "audio_ex3": "0699dbff8f"
  },
  {
   "id": "sports-068",
@@ -1486,9 +1606,15 @@
   "example2": "בחרנו במסלול הקל יותר לריצה היום.",
   "example2_ru": "Сегодня мы выбрали более лёгкий маршрут для пробежки.",
   "example2_en": "We chose the easier route for today's run.",
+  "alt_ru": "маршрут, тропа; учебная программа; взлётная полоса",
+  "alt_en": "trail/route; academic track; runway",
+  "example3": "בחרתי במסלול מחקרי לדוקטורט.",
+  "example3_ru": "Я выбрала исследовательский трек в докторантуре.",
+  "example3_en": "I chose a research track for my PhD.",
   "audio": "e5a1343679",
   "audio_ex": "db35c48865",
-  "audio_ex2": "61983a2c71"
+  "audio_ex2": "61983a2c71",
+  "audio_ex3": "a30b90d522"
  },
  {
   "id": "sports-069",
@@ -1508,9 +1634,15 @@
   "example2": "קצת פחדתי לעמוד על המקפצה הגבוהה.",
   "example2_ru": "Мне было немного страшно стоять на высоком трамплине.",
   "example2_en": "I was a little scared to stand on the high diving board.",
+  "alt_ru": "трамплин (для карьеры, развития)",
+  "alt_en": "stepping stone, springboard",
+  "example3": "ההתמחות הזו הייתה מקפצה מצוינת לקריירה שלה.",
+  "example3_ru": "Эта стажировка стала отличным трамплином для её карьеры.",
+  "example3_en": "This internship was a great springboard for her career.",
   "audio": "5c615fb55a",
   "audio_ex": "358210a9b9",
-  "audio_ex2": "fc04a741e6"
+  "audio_ex2": "fc04a741e6",
+  "audio_ex3": "fa0896a4e4"
  },
  {
   "id": "sports-070",
@@ -1530,9 +1662,15 @@
   "example2": "בקיץ הבריכה פתוחה עד תשע בערב.",
   "example2_ru": "Летом бассейн открыт до девяти вечера.",
   "example2_en": "In the summer the pool is open until nine in the evening.",
+  "alt_ru": "пруд, природный водоём",
+  "alt_en": "pond, natural pool",
+  "example3": "בטיול בצפון מצאנו בריכה טבעית עם מים קרים.",
+  "example3_ru": "В походе на севере мы нашли природный водоём с холодной водой.",
+  "example3_en": "On a hike in the north we found a natural pool with cold water.",
   "audio": "770433d294",
   "audio_ex": "061088ca0a",
-  "audio_ex2": "4957a16411"
+  "audio_ex2": "4957a16411",
+  "audio_ex3": "c3daf3eb2e"
  },
  {
   "id": "sports-071",
@@ -1705,9 +1843,15 @@
   "example2": "הכרטיסים לגמר נגמרו בתוך שעה.",
   "example2_ru": "Билеты на финал раскупили за час.",
   "example2_en": "Tickets for the final sold out within an hour.",
+  "alt_ru": "завершение, окончание",
+  "alt_en": "completion, finish",
+  "example3": "נקבל את התעודה עם גמר הלימודים.",
+  "example3_ru": "Мы получим диплом по окончании учёбы.",
+  "example3_en": "We will receive the certificate upon completion of our studies.",
   "audio": "e319172cbb",
   "audio_ex": "c2a384ed6e",
-  "audio_ex2": "cace2798c4"
+  "audio_ex2": "cace2798c4",
+  "audio_ex3": "87e2cf2c8e"
  },
  {
   "id": "sports-079",
@@ -1749,9 +1893,15 @@
   "example2": "הפסקה קצרה מפרידה בין שתי המחציות.",
   "example2_ru": "Короткий перерыв разделяет два тайма.",
   "example2_en": "A short break separates the two halves.",
+  "alt_ru": "половина (года, суммы, семестра)",
+  "alt_en": "half (of a year, amount, semester)",
+  "example3": "כבר עברה מחצית מהשנה ועוד יש לנו הרבה תוכניות.",
+  "example3_ru": "Уже прошла половина года, а у нас ещё много планов.",
+  "example3_en": "Half the year has already passed and we still have many plans.",
   "audio": "fd46307bd9",
   "audio_ex": "3d0e2599a2",
-  "audio_ex2": "35cea6c78f"
+  "audio_ex2": "35cea6c78f",
+  "audio_ex3": "f078fe6a67"
  },
  {
   "id": "sports-081",
@@ -1902,9 +2052,15 @@
   "example2": "הכדור התגלגל מתחת לספסל.",
   "example2_ru": "Мяч закатился под скамейку.",
   "example2_en": "The ball rolled under the bench.",
+  "alt_ru": "таблетка; пуля; шар (כדור הארץ — Земля)",
+  "alt_en": "pill/tablet; bullet; sphere (כדור הארץ — Earth)",
+  "example3": "לקחתי כדור נגד כאב ראש וזה עזר מהר.",
+  "example3_ru": "Я приняла таблетку от головной боли, и она быстро помогла.",
+  "example3_en": "I took a pill for a headache and it helped quickly.",
   "audio": "f496482f00",
   "audio_ex": "e9e722608b",
-  "audio_ex2": "ddd5b492b4"
+  "audio_ex2": "ddd5b492b4",
+  "audio_ex3": "1f83f0f0a6"
  },
  {
   "id": "sports-088",
@@ -2052,9 +2208,15 @@
   "example2": "תערבב את הקלפים לפני הסיבוב הבא.",
   "example2_ru": "Перетасуй карты перед следующим раундом.",
   "example2_en": "Shuffle the cards before the next round.",
+  "alt_ru": "козыри, карты (в перен. смысле)",
+  "alt_en": "cards (figurative: all cards on the table)",
+  "example3": "במשא ומתן הזה כל הקלפים נמצאים בידיים שלה.",
+  "example3_ru": "В этих переговорах все козыри у неё на руках.",
+  "example3_en": "In these negotiations, she holds all the cards.",
   "audio": "c4b64d2b9d",
   "audio_ex": "62d923ab58",
-  "audio_ex2": "6825c85484"
+  "audio_ex2": "6825c85484",
+  "audio_ex3": "233edc5c70"
  },
  {
   "id": "sports-095",
@@ -2101,23 +2263,23 @@
  },
  {
   "id": "sports-097",
-  "he": "כדורת / באולינג",
+  "he": "כדורת, באולינג",
   "ru": "боулинг",
-  "nikud": "כַּדֹּרֶת / בָּאוּלִינְג",
-  "translit": "кадОрет / бАулинг",
+  "nikud": "כַּדֹּרֶת, בָּאוּלִינְג",
+  "translit": "кадОрет, бАулинг",
   "grammar": "נ' / ז'",
   "emoji": "🎳",
   "example": "הלכנו לשחק באולינג ביום ההולדת.",
   "example_ru": "Мы пошли играть в боулинг на день рождения.",
   "en": "bowling",
-  "translit_en": "kadóret / báuling",
+  "translit_en": "kadóret, báuling",
   "grammar_en": "נ' / ז'",
   "example_en": "We went bowling on the birthday.",
   "root": "כ-ד-ר",
   "example2": "הצלחתי להפיל את כל הפינים בבאולינג!",
   "example2_ru": "Мне удалось сбить все кегли в боулинге!",
   "example2_en": "I managed to knock down all the pins in bowling!",
-  "audio": "bb11163c62",
+  "audio": "a179f89379",
   "audio_ex": "e7798ab246",
   "audio_ex2": "4712fdb0dc"
  },
@@ -2204,9 +2366,15 @@
   "example2": "אחרי חודשיים של יוגה הגב שלי הרבה יותר גמיש.",
   "example2_ru": "После двух месяцев йоги моя спина стала намного гибче.",
   "example2_en": "After two months of yoga my back is much more flexible.",
+  "alt_ru": "гибкий (график, условия, мышление)",
+  "alt_en": "flexible (schedule, terms, mindset)",
+  "example3": "יש לי שעות עבודה גמישות ואפשר לעבוד מהבית.",
+  "example3_ru": "У меня гибкий график работы, и можно работать из дома.",
+  "example3_en": "I have flexible working hours and can work from home.",
   "audio": "51bdae4b70",
   "audio_ex": "e0fbd13d56",
-  "audio_ex2": "8f544643ba"
+  "audio_ex2": "8f544643ba",
+  "audio_ex3": "b573389822"
  },
  {
   "id": "sports-102",
@@ -2226,9 +2394,15 @@
   "example2": "שם הזוכה יוכרז בסוף הערב.",
   "example2_ru": "Имя победителя объявят в конце вечера.",
   "example2_en": "The winner's name will be announced at the end of the evening.",
+  "alt_ru": "лауреат премии, обладатель",
+  "alt_en": "award laureate, recipient",
+  "example3": "החוקרת היא זוכת פרס יוקרתי במדע.",
+  "example3_ru": "Эта исследовательница — лауреат престижной научной премии.",
+  "example3_en": "The researcher is the recipient of a prestigious science award.",
   "audio": "d310f84b62",
   "audio_ex": "3b9a699a77",
-  "audio_ex2": "84b4cebd7a"
+  "audio_ex2": "84b4cebd7a",
+  "audio_ex3": "b4dcaf2f37"
  },
  {
   "id": "sports-103",
@@ -2292,9 +2466,15 @@
   "example2": "הוא צלם חובב שמצלם בפילם.",
   "example2_ru": "Он фотограф-любитель, снимающий на плёнку.",
   "example2_en": "He is an amateur photographer who shoots on film.",
+  "alt_ru": "ценитель, любитель (кофе, книг, кино)",
+  "alt_en": "lover, enthusiast (of coffee, books, cinema)",
+  "example3": "אני חובבת קפה איכותי וסרטים יפניים ישנים.",
+  "example3_ru": "Я любительница хорошего кофе и старого японского кино.",
+  "example3_en": "I'm a lover of specialty coffee and classic Japanese cinema.",
   "audio": "6d00cbc8ff",
   "audio_ex": "1d2cd218be",
-  "audio_ex2": "ff122d179d"
+  "audio_ex2": "ff122d179d",
+  "audio_ex3": "8a56b44cf0"
  },
  {
   "id": "sports-106",
@@ -2358,9 +2538,15 @@
   "example2": "המשחק היה מהיר ומלא באנרגיה.",
   "example2_ru": "Игра была быстрой и полной энергии.",
   "example2_en": "The game was fast and full of energy.",
+  "alt_ru": "быстрый (интернет, поезд, еда)",
+  "alt_en": "fast (internet, train, fast food)",
+  "example3": "הרכבת המהירה מגיעה לירושלים בחצי שעה.",
+  "example3_ru": "Скоростной поезд доезжает до Иерусалима за полчаса.",
+  "example3_en": "The fast train reaches Jerusalem in half an hour.",
   "audio": "beddcc7204",
   "audio_ex": "0fd7ef94de",
-  "audio_ex2": "3d6d646c62"
+  "audio_ex2": "3d6d646c62",
+  "audio_ex3": "0229a3c174"
  },
  {
   "id": "sports-109",
@@ -2534,9 +2720,15 @@
   "example2": "היא סיפרה בצורה נלהבת על הטיול שלה.",
   "example2_ru": "Она с восторгом рассказывала о своей поездке.",
   "example2_en": "She spoke enthusiastically about her trip.",
+  "alt_ru": "восторженный (отзыв, реакция)",
+  "alt_en": "enthusiastic (review, reaction)",
+  "example3": "הספר החדש קיבל ביקורות נלהבות מאוד.",
+  "example3_ru": "Новая книга получила очень восторженные отзывы.",
+  "example3_en": "The new book received very enthusiastic reviews.",
   "audio": "638c543dfd",
   "audio_ex": "fe63c9ffdc",
-  "audio_ex2": "3a361681af"
+  "audio_ex2": "3a361681af",
+  "audio_ex3": "4f62d1e03c"
  },
  {
   "id": "sports-117",
@@ -2621,9 +2813,15 @@
   "example2": "השופט קיבל החלטה שקולה והוגנת.",
   "example2_ru": "Судья принял взвешенное и справедливое решение.",
   "example2_en": "The referee made a balanced and fair decision.",
+  "alt_ru": "взвешенный, рассудительный (человек, решение)",
+  "alt_en": "level-headed, well-considered",
+  "example3": "הוא אדם שקול שתמיד חושב לפני שהוא מדבר.",
+  "example3_ru": "Он рассудительный человек, который всегда думает, прежде чем говорить.",
+  "example3_en": "He is a level-headed person who always thinks before speaking.",
   "audio": "9119c2a30e",
   "audio_ex": "c99d0294fc",
-  "audio_ex2": "571a7ec972"
+  "audio_ex2": "571a7ec972",
+  "audio_ex3": "9f51e4295a"
  },
  {
   "id": "sports-121",
@@ -2643,9 +2841,15 @@
   "example2": "אימונים למרתון הם תובעניים מאוד.",
   "example2_ru": "Тренировки к марафону очень требовательные.",
   "example2_en": "Marathon training is very demanding.",
+  "alt_ru": "требовательная (работа, учёба)",
+  "alt_en": "demanding (job, studies)",
+  "example3": "דוקטורט הוא מסלול תובעני אבל מרתק.",
+  "example3_ru": "Докторантура — это требовательный, но увлекательный путь.",
+  "example3_en": "A PhD is a demanding yet fascinating path.",
   "audio": "bd95c4519f",
   "audio_ex": "ec013624cb",
-  "audio_ex2": "1bc0c1a007"
+  "audio_ex2": "1bc0c1a007",
+  "audio_ex3": "0be60a5e5b"
  },
  {
   "id": "sports-122",
@@ -2753,9 +2957,15 @@
   "example2": "למדתי לגלוש על סנובורד בטיול האחרון.",
   "example2_ru": "В последней поездке я научилась кататься на сноуборде.",
   "example2_en": "I learned to snowboard on my last trip.",
+  "alt_ru": "сидеть в интернете; выкипать (о молоке/кофе)",
+  "alt_en": "to browse the internet; to boil over",
+  "example3": "אני אוהבת לגלוש באינטרנט בערב ולקרוא מאמרים.",
+  "example3_ru": "Я люблю посидеть вечером в интернете и почитать статьи.",
+  "example3_en": "I like to browse the internet in the evening and read articles.",
   "audio": "ebcd2adce3",
   "audio_ex": "ec31545e5a",
-  "audio_ex2": "101c3fc2e4"
+  "audio_ex2": "101c3fc2e4",
+  "audio_ex3": "b636847a7f"
  },
  {
   "id": "sports-127",
@@ -2775,9 +2985,15 @@
   "example2": "האיגוד מדרג את השחקנים בכל חודש.",
   "example2_ru": "Федерация ежемесячно обновляет рейтинг игроков.",
   "example2_en": "The federation ranks the players every month.",
+  "alt_ru": "оценивать, ставить рейтинг (приложению, кафе)",
+  "alt_en": "to rate (an app, restaurant)",
+  "example3": "את יכולה לדרג את המסעדה באפליקציה בחמישה כוכבים.",
+  "example3_ru": "Ты можешь оценить ресторан в приложении на пять звёзд.",
+  "example3_en": "You can rate the restaurant five stars in the app.",
   "audio": "85859f124f",
   "audio_ex": "cb6e3d09ac",
-  "audio_ex2": "bc6bea593c"
+  "audio_ex2": "bc6bea593c",
+  "audio_ex3": "7b7e00f279"
  },
  {
   "id": "sports-128",
@@ -2841,9 +3057,15 @@
   "example2": "אל תהמר על כסף שאתה לא מוכן להפסיד.",
   "example2_ru": "Не ставь деньги, которые не готов потерять.",
   "example2_en": "Don't bet money you aren't willing to lose.",
+  "alt_ru": "рисковать, предполагать/держать пари (разг.)",
+  "alt_en": "to take a gamble, to guess/bet (colloquial)",
+  "example3": "אני מהמרת שמחר יירד גשם, קחי מטרייה.",
+  "example3_ru": "Спорю, что завтра пойдёт дождь, возьми зонт.",
+  "example3_en": "I bet it will rain tomorrow, take an umbrella.",
   "audio": "8a82d378e7",
   "audio_ex": "f3f150ef48",
-  "audio_ex2": "33e69938a2"
+  "audio_ex2": "33e69938a2",
+  "audio_ex3": "867fcf8aaf"
  },
  {
   "id": "sports-131",
@@ -2863,9 +3085,15 @@
   "example2": "השוער מנע מהם להשוות את התוצאה.",
   "example2_ru": "Вратарь не дал им сравнять счёт.",
   "example2_en": "The goalkeeper prevented them from tying the score.",
+  "alt_ru": "сравнивать (цены, варианты)",
+  "alt_en": "to compare (prices, options)",
+  "example3": "לפני שקונים כרטיס טיסה כדאי להשוות מחירים.",
+  "example3_ru": "Перед покупкой авиабилета стоит сравнить цены.",
+  "example3_en": "Before buying a flight ticket it's worth comparing prices.",
   "audio": "d5e7732608",
   "audio_ex": "6bed4b5531",
-  "audio_ex2": "7e8e8d613e"
+  "audio_ex2": "7e8e8d613e",
+  "audio_ex3": "3bc4eb4d1a"
  },
  {
   "id": "sports-132",
@@ -2929,9 +3157,15 @@
   "example2": "אנחנו מתחממים עשר דקות לפני הריצה.",
   "example2_ru": "Мы разминаемся десять минут перед пробежкой.",
   "example2_en": "We warm up for ten minutes before running.",
+  "alt_ru": "согреваться, нагреваться (о погоде, еде)",
+  "alt_en": "to warm up, heat up (weather, food)",
+  "example3": "נכנסתי הביתה כדי להתחמם עם כוס תה חם.",
+  "example3_ru": "Я зашла домой, чтобы согреться чашкой горячего чая.",
+  "example3_en": "I came inside to warm up with a cup of hot tea.",
   "audio": "20ac77d1a1",
   "audio_ex": "0c816438bb",
-  "audio_ex2": "f3c52791b3"
+  "audio_ex2": "f3c52791b3",
+  "audio_ex3": "9bb799cfaf"
  },
  {
   "id": "sports-135",
@@ -2973,9 +3207,15 @@
   "example2": "היא זרקה את הכדור רחוק יותר מכולם.",
   "example2_ru": "Она бросила мяч дальше всех.",
   "example2_en": "She threw the ball farther than everyone else.",
+  "alt_ru": "выбрасывать (мусор); бросать (партнёра)",
+  "alt_en": "to throw away (trash); to dump someone",
+  "example3": "אל תשכחי לזרוק את הזבל לפני שאת יוצאת.",
+  "example3_ru": "Не забудь выбросить мусор перед выходом.",
+  "example3_en": "Don't forget to throw out the trash before you leave.",
   "audio": "9708934451",
   "audio_ex": "0649065abe",
-  "audio_ex2": "5e30fd6f2c"
+  "audio_ex2": "5e30fd6f2c",
+  "audio_ex3": "4cdb0f842e"
  },
  {
   "id": "sports-137",
@@ -3017,9 +3257,15 @@
   "example2": "הפסדנו בהפרש של נקודה אחת בלבד.",
   "example2_ru": "Мы проиграли с разницей всего в одно очко.",
   "example2_en": "We lost by a margin of just one point.",
+  "alt_ru": "терять деньги; упустить (фильм, шанс)",
+  "alt_en": "to lose money; to miss out on",
+  "example3": "הפסדת הופעה מדהימה אתמול בערב!",
+  "example3_ru": "Ты пропустила потрясающий концерт вчера вечером!",
+  "example3_en": "You missed an amazing concert last night!",
   "audio": "9c98c1e7a3",
   "audio_ex": "88e6c1f4de",
-  "audio_ex2": "c2e6b36a67"
+  "audio_ex2": "c2e6b36a67",
+  "audio_ex3": "ff409cff3b"
  },
  {
   "id": "sports-139",
@@ -3039,9 +3285,15 @@
   "example2": "השופט יכול לפסול שחקן אחרי שני כרטיסים צהובים.",
   "example2_ru": "Судья может удалить игрока после двух жёлтых карточек.",
   "example2_en": "The referee can send off a player after two yellow cards.",
+  "alt_ru": "отклонять, браковать, аннулировать (права, документ)",
+  "alt_en": "to reject, invalidate, revoke",
+  "example3": "הוועדה פסלה את ההצעה כי חסרו בה מסמכים.",
+  "example3_ru": "Комиссия отклонила заявку, потому что в ней не хватало документов.",
+  "example3_en": "The committee rejected the proposal because documents were missing.",
   "audio": "4332ef9890",
   "audio_ex": "6911e52b54",
-  "audio_ex2": "d11a4f2fe5"
+  "audio_ex2": "d11a4f2fe5",
+  "audio_ex3": "363fb9545f"
  },
  {
   "id": "sports-140",
@@ -3061,9 +3313,15 @@
   "example2": "צללנו לעומק של עשרה מטרים וראינו צב ים.",
   "example2_ru": "Мы нырнули на глубину десяти метров и увидели морскую черепаху.",
   "example2_en": "We dove to a depth of ten meters and saw a sea turtle.",
+  "alt_ru": "погружаться с головой (в книгу, работу); резко падать (о ценах)",
+  "alt_en": "to dive into (a book/work); to plunge (prices)",
+  "example3": "צללתי לתוך הספר החדש ולא שמתי לב לשעה.",
+  "example3_ru": "Я с головой погрузилась в новую книгу и не заметила, сколько времени.",
+  "example3_en": "I dove into the new book and lost track of time.",
   "audio": "99648cab69",
   "audio_ex": "5aaf3b4bb1",
-  "audio_ex2": "a1281feab6"
+  "audio_ex2": "a1281feab6",
+  "audio_ex3": "b6954bad4d"
  },
  {
   "id": "sports-141",
@@ -3127,29 +3385,35 @@
   "example2": "כשהיינו ילדים שיחקנו בחוץ עד החושך.",
   "example2_ru": "В детстве мы играли на улице до темноты.",
   "example2_en": "When we were kids we played outside until dark.",
+  "alt_ru": "играть роль (в кино/театре)",
+  "alt_en": "to act (in a movie/play)",
+  "example3": "היא משחקת את התפקיד הראשי בהצגה החדשה.",
+  "example3_ru": "Она играет главную роль в новом спектакле.",
+  "example3_en": "She is playing the lead role in the new play.",
   "audio": "af3d555a9f",
   "audio_ex": "7f240444cc",
-  "audio_ex2": "76647769c0"
+  "audio_ex2": "76647769c0",
+  "audio_ex3": "16d8c7a855"
  },
  {
   "id": "sports-144",
-  "he": "להבקיע גול / לכבוש שער",
+  "he": "להבקיע גול, לכבוש שער",
   "ru": "забить гол",
-  "nikud": "לְהַבְקִיעַ גּוֹל / לִכְבֹּשׁ שַׁעַר",
-  "translit": "лехавкИа гОль / лихбОш шАар",
+  "nikud": "לְהַבְקִיעַ גּוֹל, לִכְבֹּשׁ שַׁעַר",
+  "translit": "лехавкИа гОль, лихбОш шАар",
   "grammar": "выраж. (הפעיל / פעל)",
   "emoji": "⚽",
   "example": "הוא הבקיע גול מדהים מרחוק.",
   "example_ru": "Он забил потрясающий гол издалека.",
   "en": "to score a goal",
-  "translit_en": "lehavkía gól / likhbósh shá'ar",
+  "translit_en": "lehavkía gól, likhbósh shá'ar",
   "grammar_en": "expr. (Hif'il / Pa'al)",
   "example_en": "He scored an amazing goal from afar.",
   "root": "ב-ק-ע / כ-ב-ש",
   "example2": "הקבוצה כבשה שער כבר בדקה הראשונה.",
   "example2_ru": "Команда забила гол уже на первой минуте.",
   "example2_en": "The team scored a goal in the very first minute.",
-  "audio": "92a246b15d",
+  "audio": "b27840136d",
   "audio_ex": "10f83cb47c",
   "audio_ex2": "3312b620b2"
  },

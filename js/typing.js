@@ -7,14 +7,14 @@ const NOT_LETTER = /[^א-ת]/g;
 // Только ивритские буквы: без огласовок, пробелов, знаков, апострофов, кавычек и дефисов.
 export const letters = (s) => String(s || "").replace(NIKUD, "").replace(NOT_LETTER, "");
 
-// Правильные написания: из he и из nikud без огласовок; у «א / ב» — каждый вариант и целиком.
+// Правильные написания: из he и из nikud без огласовок; у «א, ב» (или «א / ב») — каждый вариант и целиком.
 // Ключ — только буквы, значение — как показывать.
 export function forms(word) {
   const out = new Map();
   for (const src of [word.he, word.nikud]) {
     if (!src) continue;
     const plain = src.replace(NIKUD, "");
-    for (const part of [plain, ...plain.split("/")]) {
+    for (const part of [plain, ...plain.split(/[,/]/)]) {
       const key = letters(part);
       if (key && !out.has(key)) out.set(key, part.trim());
     }

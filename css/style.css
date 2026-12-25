@@ -265,7 +265,8 @@ h2 { font-size: 1.15rem; margin: 28px 0 8px; }
 .badge.learned { background: var(--ok-soft); color: var(--ok); }
 .badge.learning { background: var(--accent-soft); color: var(--accent); }
 .badge.hidden { background: var(--bad-soft); color: var(--bad); }
-.flag { font-size: 1.3rem; line-height: 1; align-self: center; }
+.flag { flex: none; align-self: center; border-radius: 2px; }
+.alt-meaning { font-weight: 600; font-size: 1.1rem; margin-bottom: 6px; }
 .mode-switch button { min-height: 48px; font-weight: 600; }
 .mode-hint { margin: 0 0 16px; }
 

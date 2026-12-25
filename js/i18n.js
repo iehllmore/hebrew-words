@@ -79,6 +79,7 @@ const STRINGS = {
     more: "Подробнее ▾",
     less: "Свернуть ▴",
     root: "Корень",
+    altMeaning: "Другое значение",
     example2: "Ещё пример",
     view: "Отображение",
     canListen: "Можно слушать",
@@ -185,6 +186,7 @@ const STRINGS = {
     more: "More ▾",
     less: "Less ▴",
     root: "Root",
+    altMeaning: "Other meaning",
     example2: "Another example",
     view: "Display",
     canListen: "Listening",
@@ -245,7 +247,10 @@ export function meaning(word, l = questionLang([word])) {
 // Остальные поля: английская версия, если есть, иначе русская.
 export function field(word, name) {
   if (lang === "en") {
-    const en = { translit: "translit_en", grammar: "grammar_en", example_ru: "example_en", example2_ru: "example2_en" }[name];
+    const en = {
+      translit: "translit_en", grammar: "grammar_en", example_ru: "example_en",
+      example2_ru: "example2_en", example3_ru: "example3_en", alt_ru: "alt_en",
+    }[name];
     if (en && word[en]) return word[en];
   }
   return word[name] || "";

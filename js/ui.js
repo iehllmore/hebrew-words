@@ -69,9 +69,10 @@ function exampleLine(text, file, version) {
   return `<div class="example-he${snd ? " has-sound" : ""}">${snd}${he(text)}</div>`;
 }
 
-// «Подробнее»: корень и второй пример. Открыто/закрыто — запоминается.
+// «Подробнее»: корень, второй пример и другое значение. Открыто/закрыто — запоминается.
 function moreHtml(word) {
-  if (!word.root && !word.example2) return "";
+  const alt = field(word, "alt_ru");
+  if (!word.root && !word.example2 && !alt) return "";
   const open = !!settings().moreOpen;
   const ex2Tr = field(word, "example2_ru");
   return `<button type="button" class="btn-more" data-more aria-expanded="${open}">${esc(t(open ? "less" : "more"))}</button>` +
@@ -82,6 +83,17 @@ function moreHtml(word) {
         exampleLine(word.example2, `${word.id}_ex2.mp3`, word.audio_ex2) +
         (ex2Tr ? `<div class="example-tr">${esc(ex2Tr)}</div>` : "") + `</div>`
       : "") +
+    (alt ? altHtml(word, alt) : "") +
+    `</div>`;
+}
+
+// Другое (неспортивное) значение слова и пример к нему.
+function altHtml(word, alt) {
+  const ex3Tr = field(word, "example3_ru");
+  return `<div class="example alt"><div class="more-label">${esc(t("altMeaning"))}</div>` +
+    `<div class="alt-meaning">${esc(alt)}</div>` +
+    (word.example3 ? exampleLine(word.example3, `${word.id}_ex3.mp3`, word.audio_ex3) : "") +
+    (word.example3 && ex3Tr ? `<div class="example-tr">${esc(ex3Tr)}</div>` : "") +
     `</div>`;
 }
 
@@ -109,7 +121,7 @@ function revealAboveBar(el) {
 }
 
 let toastTimer = null;
-export function toast(text, { action, onAction, ms = 3000 } = {}) {
+export function toast(text, { action, onAction, ms = action ? 3000 : 2000 } = {}) {
   const el = document.getElementById("toast");
   clearTimeout(toastTimer);
   el.innerHTML = `<span>${esc(text)}</span>` + (action ? `<button type="button" class="toast-action">${esc(action)}</button>` : "");

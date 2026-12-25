@@ -40,7 +40,7 @@ function renderTopbar(name) {
   }
   const tab = (r, key) => `<a href="#/${r}" class="tab" ${name === r ? 'aria-current="page"' : ""}>${esc(t(key))}</a>`;
   topbar.innerHTML =
-    `<div class="topbar-row"><a class="brand" href="#/topics"><span class="flag" aria-hidden="true">🇮🇱</span>${he("עברית")} <span>${esc(t("appTitle"))}</span></a>` +
+    `<div class="topbar-row"><a class="brand" href="#/topics"><svg class="flag" viewBox="0 0 22 16" width="22" height="16" aria-hidden="true"><rect width="22" height="16" rx="2" fill="#fff" stroke="#d0d4da" stroke-width=".6"/><rect y="2" width="22" height="2.2" fill="#0038b8"/><rect y="11.8" width="22" height="2.2" fill="#0038b8"/><path d="M11 4.9 13.6 9.4H8.4ZM11 11.1 8.4 6.6H13.6Z" fill="none" stroke="#0038b8" stroke-width=".8"/></svg>${he("עברית")} <span>${esc(t("appTitle"))}</span></a>` +
     `<button type="button" class="btn-lang" id="lang-toggle" title="${esc(t("language"))}" aria-label="${esc(t("language"))}">` +
     `🌐 ${getLang() === "en" ? "English" : "Русский"}</button></div>` +
     `<nav class="tabs">${tab("topics", "navTopics")}${tab("lists", "navLists")}${tab("settings", "navSettings")}</nav>`;
@@ -162,7 +162,8 @@ function filteredWords(kind) {
   return wordsOf(kind).filter((w) => {
     if (listsUi.topic && w.topic !== listsUi.topic) return false;
     if (!q) return true;
-    return [w.he, w.nikud, w.ru, w.en, w.translit, w.translit_en, w.id].some((f) => normalize(f).includes(q));
+    return [w.he, w.nikud, w.ru, w.en, w.translit, w.translit_en, w.alt_ru, w.alt_en, w.id]
+      .some((f) => normalize(f).includes(q));
   });
 }
 
