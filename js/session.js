@@ -192,7 +192,7 @@ function render(first) {
   }
   item.phase = item.phase || "ask";
   const renderers = { intro: renderIntro, card: renderCard, choice: renderChoice, listen: renderListen, type: renderType };
-  view.innerHTML = `<div class="lesson">${renderers[item.type](item, word)}</div>`;
+  view.innerHTML = `<div class="lesson" data-ex="${item.type}">${renderers[item.type](item, word)}</div>`;
   bind(item);
 
   // В упражнении «печатать» до ответа звука нет.
@@ -212,8 +212,9 @@ function renderTopbar() {
   topbar.querySelector(".lesson-bar").innerHTML =
     `<button type="button" class="btn-icon" data-act="exit" aria-label="${esc(t("exit"))}" title="${esc(t("exit"))}">✕</button>` +
     `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div style="width:${pct}%"></div></div>` +
-    `<button type="button" class="btn-view" data-act="view" aria-expanded="${!!S.panelOpen}" aria-label="${esc(t("view"))}" title="${esc(t("view"))}">Aa</button>` +
-    (S.current ? `<button type="button" class="btn-hide" data-act="hide">${esc(t("hide"))}</button>` : "");
+    `<button type="button" class="btn-view" data-act="view" aria-expanded="${!!S.panelOpen}" aria-label="${esc(t("view"))}" title="${esc(t("view"))}">Aa</button>`;
+  // кнопки шапки пересоздаются — обработчики нужно ставить каждый раз
+  topbar.querySelectorAll(".lesson-bar [data-act]").forEach((el) => { el.onclick = () => act(el.dataset.act, S && S.current); });
   renderPanel();
 }
 
@@ -263,7 +264,7 @@ function renderIntro(item, word) {
   const buttons = S.mode === "fast"
     ? `<div class="row2">${btn("known", t("known"))}${btn("next", t("next"), "primary")}</div>`
     : btn("next", t("next"), "primary");
-  return `<div class="card-area">${label("newWord")}${wordHead(word)}${wordDetails(word)}</div>` + bottom(buttons);
+  return `<div class="card-area">${wordHead(word)}${wordDetails(word)}</div>` + bottom(buttons);
 }
 
 function renderCard(item, word) {
@@ -368,7 +369,6 @@ function renderDone() {
 // ---------- действия ----------
 function bind(item) {
   view.querySelectorAll("[data-act]").forEach((el) => { el.onclick = () => act(el.dataset.act, item); });
-  topbar.querySelectorAll(".lesson-bar [data-act]").forEach((el) => { el.onclick = () => act(el.dataset.act, item); });
   const form = view.querySelector(".type-form");
   if (form) {
     const input = form.querySelector(".type-input");
@@ -380,7 +380,6 @@ function bind(item) {
 function act(action, item) {
   if (!S) return;
   if (action === "exit") return S.onExit();
-  if (action === "hide") return hideCurrent();
   if (action === "view") {
     S.panelOpen = !S.panelOpen;
     return renderTopbar();
@@ -473,32 +472,6 @@ function markKnown(item) {
       S.done = Math.max(0, S.done - 1);
       S.current = item;
       render(true);
-    },
-  });
-}
-
-function hideCurrent() {
-  const item = S.current;
-  if (!item) return;
-  const session = S;
-  const id = item.id;
-  data.hide(id);
-  S.auto = null;
-  const removed = S.queue.filter((x) => x.id === id);
-  S.queue = S.queue.filter((x) => x.id !== id);
-  S.current = S.queue.shift() || null;
-  render(true);
-  toast(t("hiddenToast"), {
-    action: t("undo"),
-    ms: 5000,
-    onAction: () => {
-      data.unhide([id]);
-      if (S !== session) return;
-      S.auto = null;
-      if (S.current) S.queue.unshift(S.current);
-      S.queue.splice(Math.min(GAP, S.queue.length), 0, ...removed);
-      S.current = item;
-      render(false);
     },
   });
 }

@@ -79,12 +79,6 @@ export function isHidden(id) {
   return Object.prototype.hasOwnProperty.call(hiddenMap(), id);
 }
 
-export function hide(id) {
-  const h = hiddenMap();
-  h[id] = new Date().toISOString();
-  store.set("hidden", h);
-}
-
 export function unhide(ids) {
   const h = hiddenMap();
   for (const id of ids) delete h[id];

@@ -132,10 +132,6 @@ h2 { font-size: 1.15rem; margin: 28px 0 8px; }
 .lesson-bar { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
 .progress { flex: 1; height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
 .progress > div { height: 100%; background: var(--accent); border-radius: 99px; transition: width .3s; }
-.btn-hide {
-  border: 1px solid var(--border); background: transparent; color: var(--muted);
-  border-radius: 999px; padding: 0 12px; min-height: 36px; font-size: .85rem; flex: none;
-}
 .btn-view {
   border: 1px solid var(--border); background: transparent; color: var(--text);
   border-radius: 999px; min-width: 44px; min-height: 36px; font-size: .95rem; font-weight: 700; flex: none;
