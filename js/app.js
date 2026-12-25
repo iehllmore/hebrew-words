@@ -40,8 +40,15 @@ function renderTopbar(name) {
   }
   const tab = (r, key) => `<a href="#/${r}" class="tab" ${name === r ? 'aria-current="page"' : ""}>${esc(t(key))}</a>`;
   topbar.innerHTML =
-    `<div class="topbar-row"><a class="brand" href="#/topics">${he("עברית")} <span>${esc(t("appTitle"))}</span></a></div>` +
+    `<div class="topbar-row"><a class="brand" href="#/topics">${he("עברית")} <span>${esc(t("appTitle"))}</span></a>` +
+    `<button type="button" class="btn-lang" id="lang-toggle" title="${esc(t("language"))}" aria-label="${esc(t("language"))}">` +
+    `🌐 ${getLang() === "en" ? "English" : "Русский"}</button></div>` +
     `<nav class="tabs">${tab("topics", "navTopics")}${tab("hidden", "navHidden")}${tab("settings", "navSettings")}</nav>`;
+  document.getElementById("lang-toggle").onclick = () => {
+    data.saveSettings({ lang: getLang() === "en" ? "ru" : "en" });
+    applySettings();
+    render();
+  };
 }
 
 function render() {
@@ -226,7 +233,6 @@ function renderSettings() {
     `<input type="number" data-num="${key}" inputmode="numeric" min="0" max="200" value="${Number(s[key]) || 0}">` +
     `<button type="button" class="btn-icon" data-step="1" aria-label="+">+</button></span></label>`;
   const theme = (v, key) => `<button type="button" data-theme-set="${v}" aria-pressed="${s.theme === v}">${esc(t(key))}</button>`;
-  const langBtn = (v, text) => `<button type="button" data-lang="${v}" lang="${v}" aria-pressed="${getLang() === v}">${text}</button>`;
   const paused = data.listenPausedUntil();
   const listenHint = paused
     ? t("listenPausedUntil", { time: paused.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) })
@@ -234,8 +240,6 @@ function renderSettings() {
   view.innerHTML =
     `<div class="page"><h1>${esc(t("settingsTitle"))}</h1>` +
     `<div class="settings">` +
-    `<div class="setting column"><span class="setting-title">${esc(t("language"))}</span>` +
-    `<div class="segmented">${langBtn("ru", "Русский")}${langBtn("en", "English")}</div></div>` +
     sw("nikud", t("showNikud")) + sw("translit", t("showTranslit")) +
     `<label class="setting switch-row"><span><span class="setting-title">${esc(t("canListen"))}</span>` +
     `<span class="setting-hint">${esc(listenHint)}</span></span>` +
@@ -256,9 +260,6 @@ function renderSettings() {
 
   view.querySelectorAll("[data-set]").forEach((cb) => {
     cb.onchange = () => data.saveSettings({ [cb.dataset.set]: cb.checked });
-  });
-  view.querySelectorAll("[data-lang]").forEach((b) => {
-    b.onclick = () => { data.saveSettings({ lang: b.dataset.lang }); applySettings(); render(); };
   });
   document.getElementById("listening").onchange = (e) => { data.setListening(e.target.checked); renderSettings(); };
   view.querySelectorAll("[data-num]").forEach((num) => {

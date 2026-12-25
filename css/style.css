@@ -108,11 +108,20 @@ h2 { font-size: 1.15rem; margin: 28px 0 8px; }
 .brand { display: flex; align-items: baseline; gap: 8px; text-decoration: none; color: var(--text); font-weight: 600; min-width: 0; margin-right: auto; }
 .brand .he { font-size: 1.3rem; color: var(--accent); }
 .brand span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Узкий телефон: декоративное «עברית» прячем, чтобы название поместилось целиком */
+@media (max-width: 420px) {
+  .brand .he { display: none; }
+}
+.btn-lang {
+  flex: none; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  border-radius: 999px; min-height: 40px; padding: 0 14px; font-size: .9rem; font-weight: 600;
+}
 .tabs { display: flex; padding: 0 8px; }
 .tab {
-  flex: 1;
+  flex: 1 1 auto;
+  white-space: nowrap;
   text-align: center;
-  padding: 10px 4px 12px;
+  padding: 10px 6px 12px;
   text-decoration: none;
   color: var(--muted);
   border-bottom: 3px solid transparent;

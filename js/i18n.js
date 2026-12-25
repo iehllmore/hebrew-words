@@ -2,9 +2,9 @@
 
 const STRINGS = {
   ru: {
-    appTitle: "Иврит: слова",
+    appTitle: "Иврит: карточки слов",
     navTopics: "Темы",
-    navHidden: "Скрытые",
+    navHidden: "Скрытые слова",
     navSettings: "Настройки",
     loading: "Загрузка…",
     loadError: "Не удалось загрузить слова. Сайт нужно открывать через веб-сервер (см. README).",
@@ -102,9 +102,9 @@ const STRINGS = {
     typoForgiveHint: "Одна лишняя, пропущенная или неверная буква либо две переставленные. Слова из 2–3 букв — только точно.",
   },
   en: {
-    appTitle: "Hebrew words",
+    appTitle: "Hebrew flashcards",
     navTopics: "Topics",
-    navHidden: "Hidden",
+    navHidden: "Hidden words",
     navSettings: "Settings",
     loading: "Loading…",
     loadError: "Could not load words. Open the site through a web server (see README).",
