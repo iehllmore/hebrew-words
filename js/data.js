@@ -39,6 +39,7 @@ export async function load() {
 const DEFAULTS = {
   nikud: true, translit: true, autoplay: false, newPerDay: 10, theme: "system", lang: "ru",
   listening: true, noListenUntil: 0, moreOpen: false,
+  mode: "normal", newPerDayFast: 20, typing: false, typoForgive: true,
 };
 
 export function settings() {
@@ -117,9 +118,20 @@ function daily() {
   return d && d.date === today() && Array.isArray(d.ids) ? d : { date: today(), ids: [] };
 }
 
-export function newLeft() {
-  const limit = Math.max(0, Number(settings().newPerDay) || 0);
-  return Math.max(0, limit - daily().ids.length);
+// Лимит свой у каждого режима; слова, начатые сегодня в любом режиме, считаются в обоих.
+export function newLimit(mode = settings().mode) {
+  const s = settings();
+  return Math.max(0, Number(mode === "fast" ? s.newPerDayFast : s.newPerDay) || 0);
+}
+
+export function newLeft(mode = settings().mode) {
+  return Math.max(0, newLimit(mode) - daily().ids.length);
+}
+
+export function unmarkNew(id) {
+  const d = daily();
+  d.ids = d.ids.filter((x) => x !== id);
+  store.set("daily", d);
 }
 
 export function markNew(id) {

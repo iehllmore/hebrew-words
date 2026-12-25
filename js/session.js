@@ -1,14 +1,16 @@
-// Занятие: очередь, знакомство с новым словом и три упражнения.
+// Занятие: очередь, знакомство с новым словом и упражнения.
+// Режимы: обычный (новое слово проходит все упражнения) и быстрый (знакомство и одна проверка).
 import * as data from "./data.js";
 import * as srs from "./srs.js";
 import { Rating } from "./srs.js";
 import * as audio from "./audio.js";
+import * as typing from "./typing.js";
 import { t, getLang, questionLang, meaning } from "./i18n.js";
-import { esc, wordHead, wordDetails, toast } from "./ui.js";
+import { esc, he, wordHead, wordDetails, toast } from "./ui.js";
 
 const HOUR = 60 * 60 * 1000;
-
 const GAP = 3;                 // через сколько заданий слово возвращается
+const FAST_GAP = 5;            // быстрый режим: проверка не раньше чем через 5 других экранов
 const SOON = 60 * 60 * 1000;   // срок меньше часа — повторяем в этом же занятии
 
 let S = null;
@@ -22,13 +24,14 @@ export function isActive() {
 export function start(topicIds, el, bar, onExit) {
   view = el;
   topbar = bar;
+  const mode = data.settings().mode === "fast" ? "fast" : "normal";
   const now = Date.now();
   const active = data.activeWords(topicIds);
   const due = active.filter((w) => srs.isDue(w.id, now)).sort((a, b) => srs.dueTime(a.id) - srs.dueTime(b.id));
-  const fresh = active.filter((w) => !srs.hasCard(w.id)).slice(0, data.newLeft());
+  const fresh = active.filter((w) => !srs.hasCard(w.id)).slice(0, data.newLeft(mode));
   const queue = due.map((w) => ({ id: w.id, type: pickType(w), steps: [] }));
-  for (const w of fresh) queue.push({ id: w.id, type: "intro", steps: newSteps(w) });
-  S = { queue, current: null, done: 0, answers: 0, wrong: 0, onExit };
+  for (const w of fresh) queue.push({ id: w.id, type: "intro", steps: mode === "fast" ? [] : newSteps(w) });
+  S = { mode, queue, current: null, done: 0, answers: 0, wrong: 0, onExit, auto: null };
   document.addEventListener("keydown", onKey);
   document.addEventListener("click", onOutsideClick);
   next();
@@ -46,38 +49,51 @@ export function refresh() {
   if (S) render(false);
 }
 
-export function plan(topicIds) {
+export function plan(topicIds, mode = data.settings().mode) {
   const now = Date.now();
   const active = data.activeWords(topicIds);
   return {
     due: active.filter((w) => srs.isDue(w.id, now)).length,
-    fresh: Math.min(data.newLeft(), active.filter((w) => !srs.hasCard(w.id)).length),
+    fresh: Math.min(data.newLeft(mode), active.filter((w) => !srs.hasCard(w.id)).length),
   };
 }
 
 // ---------- очередь ----------
+const canType = () => !!data.settings().typing;
+
+// Все упражнения обычного режима для нового слова.
 function newSteps(w) {
-  return ["choice", "listen", "card"].filter((type) => type !== "listen" || w.audio);
+  return ["choice", "listen", "card", "type"].filter((type) => (type !== "listen" || w.audio));
 }
 
-// Следующий шаг нового слова; «на слух» пропускается, пока слушать нельзя.
+// Следующий шаг; «на слух» и «печатать» пропускаются, если они сейчас выключены.
 function followUp(item) {
-  const steps = item.steps.filter((x) => x !== "listen" || data.canListen());
-  return steps.length ? { id: item.id, type: steps[0], steps: steps.slice(1) } : null;
+  const steps = item.steps.filter((x) => (x !== "listen" || data.canListen()) && (x !== "type" || canType()));
+  return steps.length ? { id: item.id, type: steps[0], steps: steps.slice(1), recovery: item.recovery } : null;
 }
 
+// Тип упражнения при повторении.
 function pickType(w, avoid) {
   let types = ["card", "choice"];
   if (w.audio && data.canListen()) types.push("listen");
+  if (canType()) types.push("type");
   if (avoid && types.length > 1) types = types.filter((x) => x !== avoid);
   return types[Math.floor(Math.random() * types.length)];
 }
 
-function insert(item) {
-  S.queue.splice(Math.min(GAP, S.queue.length), 0, item);
+// Проверка нового слова в быстром режиме: выбор из 4 или на слух.
+function pickCheck(w) {
+  const types = ["choice"];
+  if (w.audio && data.canListen()) types.push("listen");
+  return types[Math.floor(Math.random() * types.length)];
+}
+
+function insert(item, gap = GAP) {
+  S.queue.splice(Math.min(gap, S.queue.length), 0, item);
 }
 
 function next() {
+  S.auto = null;
   audio.stop();
   if (S.current) S.done++;
   S.current = S.queue.shift() || null;
@@ -87,16 +103,39 @@ function next() {
 function answer(item, rating) {
   const word = data.db.words.get(item.id);
   const wasNew = !srs.hasCard(item.id);
-  const card = srs.review(item.id, rating);
+  // Быстрый режим: верный ответ — по «быстрому» планировщику (не раньше завтра).
+  // Ошибка и упражнения после ошибки — по обычному, чтобы слово вернулось сегодня.
+  const fast = S.mode === "fast" && rating !== Rating.Again && !item.recovery;
+  const card = srs.review(item.id, rating, { fast });
   if (wasNew) data.markNew(item.id);
   S.answers++;
   if (rating === Rating.Again) S.wrong++;
-  const step = followUp(item);
-  if (step) {
-    insert(step);
-  } else if (new Date(card.dueAt).getTime() - Date.now() < SOON) {
-    insert({ id: item.id, type: pickType(word, item.type), steps: [] });
+
+  if (item.fastCheck && rating === Rating.Again) {
+    // все упражнения обычного режима; то, в котором ошиблись, — последним
+    const steps = newSteps(word).filter((x) => x !== item.type).concat(item.type);
+    const step = followUp({ id: item.id, steps, recovery: true });
+    if (step) insert(step);
+    return;
   }
+  const step = followUp(item);
+  if (step) insert(step);
+  else if (new Date(card.dueAt).getTime() - Date.now() < SOON) {
+    insert({ id: item.id, type: pickType(word, item.type), steps: [], recovery: item.recovery });
+  }
+}
+
+// Быстрый режим, верный ответ: следующий экран сам, но после звука.
+function autoNext(item, word) {
+  const token = {};
+  S.auto = token;
+  if (data.canListen() && item.type !== "listen") audio.play(`${word.id}.mp3`, word.audio);
+  setTimeout(async () => {
+    await audio.whenIdle();
+    setTimeout(() => {
+      if (S && S.auto === token && S.current === item) next();
+    }, 300);
+  }, 900);
 }
 
 // ---------- варианты ответа ----------
@@ -143,20 +182,28 @@ function render(first) {
   const word = data.db.words.get(item.id);
   if (!word) { next(); return; }
 
-  if (item.type === "listen" && item.phase !== "answered" && !data.canListen()) item.type = "choice";
+  if (item.phase !== "answered") {
+    if (item.type === "listen" && !data.canListen()) item.type = "choice";
+    if (item.type === "type" && !canType()) item.type = "choice";
+  }
   if ((item.type === "choice" || item.type === "listen") && !item.options) {
     item.options = buildOptions(word);
     if (!item.options) item.type = "card"; // не набралось 4 разных перевода
   }
   item.phase = item.phase || "ask";
-  const html = { intro: renderIntro, card: renderCard, choice: renderChoice, listen: renderListen }[item.type](item, word);
-  view.innerHTML = `<div class="lesson">${html}</div>`;
+  const renderers = { intro: renderIntro, card: renderCard, choice: renderChoice, listen: renderListen, type: renderType };
+  view.innerHTML = `<div class="lesson">${renderers[item.type](item, word)}</div>`;
   bind(item);
 
-  if (first && data.canListen() && (item.type === "listen" || data.settings().autoplay)) {
+  // В упражнении «печатать» до ответа звука нет.
+  if (first && data.canListen() && item.type !== "type" && (item.type === "listen" || data.settings().autoplay)) {
     audio.play(`${word.id}.mp3`, word.audio);
   }
   window.scrollTo(0, 0);
+  if (item.type === "type" && item.phase === "ask") {
+    const input = view.querySelector(".type-input");
+    try { input.focus({ preventScroll: true }); } catch { input.focus(); }
+  }
 }
 
 function renderTopbar() {
@@ -213,8 +260,10 @@ const bottom = (html) => `<div class="bottom-bar">${html}</div>`;
 const btn = (act, text, cls = "") => `<button type="button" class="btn ${cls}" data-act="${act}">${esc(text)}</button>`;
 
 function renderIntro(item, word) {
-  return `<div class="card-area">${label("newWord")}${wordHead(word)}${wordDetails(word)}</div>` +
-    bottom(btn("next", t("next"), "primary"));
+  const buttons = S.mode === "fast"
+    ? `<div class="row2">${btn("known", t("known"))}${btn("next", t("next"), "primary")}</div>`
+    : btn("next", t("next"), "primary");
+  return `<div class="card-area">${label("newWord")}${wordHead(word)}${wordDetails(word)}</div>` + bottom(buttons);
 }
 
 function renderCard(item, word) {
@@ -274,6 +323,39 @@ function renderListen(item, word) {
     bottom(opts + btn("next", t("next"), "primary"));
 }
 
+// Печатание: виден перевод, нужно напечатать слово. До ответа — без звука, транслитерации и слова.
+function renderType(item, word) {
+  if (item.phase === "ask") {
+    return `<div class="card-area type-area">${label("exType")}` +
+      (word.emoji ? `<div class="emoji" aria-hidden="true">${esc(word.emoji)}</div>` : "") +
+      `<div class="meaning">${esc(meaning(word))}</div>` +
+      `<form class="type-form" novalidate>` +
+      `<input class="type-input" type="text" lang="he" dir="rtl" inputmode="text" enterkeyhint="done"` +
+      ` autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"` +
+      ` placeholder="${esc(t("typePlaceholder"))}" aria-label="${esc(t("exType"))}" value="${esc(item.draft || "")}">` +
+      `<div class="row2">${btn("dontknow", t("again"))}<button type="submit" class="btn primary">${esc(t("checkBtn"))}</button></div>` +
+      `<p class="muted small type-hint">${esc(t("typeKeyboardHint"))}</p>` +
+      `</form></div>`;
+  }
+  const r = item.result;
+  let res;
+  if (r.verdict === "correct") {
+    res = `<div class="result ok">✓ ${esc(t("correct"))}</div>`;
+  } else if (r.verdict === "typo") {
+    res = `<div class="result almost">≈ ${esc(t("almost"))}</div>` +
+      `<div class="typed-lines">` +
+      `<div><span class="muted">${esc(t("youTyped"))}</span> ${typing.markLetters(item.typed, r.edit.typed)}</div>` +
+      `<div><span class="muted">${esc(t("correctIs"))}</span> ${typing.markLetters(r.display, r.edit.target)}</div></div>`;
+  } else {
+    res = `<div class="result bad">✗ ${esc(r.verdict === "dontknow" ? t("again") : t("typeWrong"))}</div>` +
+      `<div class="typed-lines">` +
+      (item.typed ? `<div><span class="muted">${esc(t("youTyped"))}</span> ${he(item.typed)}</div>` : "") +
+      `<div><span class="muted">${esc(t("correctIs"))}</span> ${he(r.display)}</div></div>`;
+  }
+  return `<div class="card-area">${label("exType")}${res}${wordHead(word)}${wordDetails(word)}</div>` +
+    bottom(btn("next", t("next"), "primary"));
+}
+
 function renderDone() {
   view.innerHTML = `<div class="lesson"><div class="card-area done">` +
     `<div class="done-emoji" aria-hidden="true">🎉</div>` +
@@ -287,6 +369,12 @@ function renderDone() {
 function bind(item) {
   view.querySelectorAll("[data-act]").forEach((el) => { el.onclick = () => act(el.dataset.act, item); });
   topbar.querySelectorAll(".lesson-bar [data-act]").forEach((el) => { el.onclick = () => act(el.dataset.act, item); });
+  const form = view.querySelector(".type-form");
+  if (form) {
+    const input = form.querySelector(".type-input");
+    input.oninput = () => { item.draft = input.value; };
+    form.onsubmit = (e) => { e.preventDefault(); act("check", item); };
+  }
 }
 
 function act(action, item) {
@@ -298,11 +386,16 @@ function act(action, item) {
     return renderTopbar();
   }
   if (!item || item !== S.current) return;
+  const word = data.db.words.get(item.id);
 
   if (action === "next") {
-    if (item.type === "intro") insert(followUp(item) || { id: item.id, type: "card", steps: [] });
+    if (item.type === "intro") {
+      if (S.mode === "fast") insert({ id: item.id, type: pickCheck(word), steps: [], fastCheck: true }, FAST_GAP);
+      else insert(followUp(item) || { id: item.id, type: "card", steps: [] });
+    }
     return next();
   }
+  if (action === "known" && item.type === "intro") return markKnown(item);
   if (action === "cant-listen" && item.type === "listen" && item.phase === "ask") {
     const before = data.settings().noListenUntil;
     data.saveSettings({ noListenUntil: Date.now() + HOUR });
@@ -332,9 +425,56 @@ function act(action, item) {
   if (action.startsWith("opt-") && item.phase === "ask") {
     item.chosen = Number(action.slice(4));
     item.phase = "answered";
-    answer(item, item.options[item.chosen] === item.id ? Rating.Good : Rating.Again);
+    const ok = item.options[item.chosen] === item.id;
+    answer(item, ok ? Rating.Good : Rating.Again);
     render(false);
+    if (ok && S.mode === "fast") autoNext(item, word);
+    return;
   }
+  if ((action === "check" || action === "dontknow") && item.type === "type" && item.phase === "ask") {
+    const input = view.querySelector(".type-input");
+    const typed = input ? input.value : "";
+    let result;
+    if (action === "dontknow") result = { verdict: "dontknow", display: [...typing.forms(word).values()][0] };
+    else {
+      result = typing.check(typed, word, [...data.db.words.values()], !!data.settings().typoForgive);
+      if (result.verdict === "empty") { input.focus(); return; }
+    }
+    if (input) input.blur();
+    item.typed = action === "dontknow" ? "" : typed.trim();
+    item.result = result;
+    item.phase = "answered";
+    const ok = result.verdict === "correct" || result.verdict === "typo";
+    answer(item, ok ? Rating.Good : Rating.Again);
+    render(false);
+    if (result.verdict === "typo" && data.canListen()) audio.play(`${word.id}.mp3`, word.audio); // ждём нажатия
+    else if (result.verdict === "correct" && S.mode === "fast") autoNext(item, word);
+  }
+}
+
+// «Уже знаю» (быстрый режим): оценка «Легко» без проверки. Слово остаётся в повторениях.
+function markKnown(item) {
+  const session = S;
+  const id = item.id;
+  const snap = srs.snapshot(id);
+  const wasNew = !snap;
+  srs.review(id, Rating.Easy, { fast: true });
+  if (wasNew) data.markNew(id);
+  next();
+  toast(t("knownToast"), {
+    action: t("undo"),
+    ms: 5000,
+    onAction: () => {
+      srs.restore(id, snap);
+      if (wasNew) data.unmarkNew(id);
+      if (S !== session) return;
+      S.auto = null;
+      if (S.current) S.queue.unshift(S.current);
+      S.done = Math.max(0, S.done - 1);
+      S.current = item;
+      render(true);
+    },
+  });
 }
 
 function hideCurrent() {
@@ -343,6 +483,7 @@ function hideCurrent() {
   const session = S;
   const id = item.id;
   data.hide(id);
+  S.auto = null;
   const removed = S.queue.filter((x) => x.id === id);
   S.queue = S.queue.filter((x) => x.id !== id);
   S.current = S.queue.shift() || null;
@@ -353,6 +494,7 @@ function hideCurrent() {
     onAction: () => {
       data.unhide([id]);
       if (S !== session) return;
+      S.auto = null;
       if (S.current) S.queue.unshift(S.current);
       S.queue.splice(Math.min(GAP, S.queue.length), 0, ...removed);
       S.current = item;

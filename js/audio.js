@@ -26,6 +26,18 @@ export function play(file, version, slow = false) {
   } catch {}
 }
 
+// Ждёт, пока звук доиграет (или не начнётся вовсе), но не дольше maxMs.
+export function whenIdle(maxMs = 8000) {
+  const start = Date.now();
+  return new Promise((resolve) => {
+    const tick = () => {
+      if (player.paused || player.ended || Date.now() - start > maxMs) resolve();
+      else setTimeout(tick, 150);
+    };
+    tick();
+  });
+}
+
 export function stop() {
   try { player.pause(); } catch {}
 }

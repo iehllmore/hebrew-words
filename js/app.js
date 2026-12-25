@@ -84,8 +84,10 @@ function renderTopics() {
       (s.hidden ? ` · ${esc(t("hiddenCount"))} ${s.hidden}` : "") + `</span></span></label>`;
   }).join("");
   const allChecked = topics.length > 0 && sel.length === topics.length;
-  const p = session.plan(sel);
-  const max = Number(data.settings().newPerDay) || 0;
+  const mode = data.settings().mode === "fast" ? "fast" : "normal";
+  const p = session.plan(sel, mode);
+  const max = data.newLimit(mode);
+  const modeBtn = (v, key) => `<button type="button" data-mode="${v}" aria-pressed="${mode === v}">${esc(t(key))}</button>`;
   let info;
   if (!sel.length) info = t("chooseTopic");
   else if (!p.due && !p.fresh) info = t("nothingToDo");
@@ -93,16 +95,21 @@ function renderTopics() {
 
   view.innerHTML =
     `<div class="page">` +
+    `<div class="segmented mode-switch" role="group">${modeBtn("normal", "modeNormal")}${modeBtn("fast", "modeFast")}</div>` +
+    `<p class="muted small mode-hint">${esc(t(mode === "fast" ? "modeHintFast" : "modeHintNormal"))}</p>` +
     (topics.length > 1
       ? `<label class="topic all"><input type="checkbox" id="all-topics" ${allChecked ? "checked" : ""}>` +
         `<span class="topic-body"><span class="topic-title">${esc(t("allTopics"))}</span></span></label>`
       : "") +
     `<div class="topic-list">${rows}</div>` +
-    `<p class="muted small">${esc(t("newPerDayLeft", { n: data.newLeft(), max }))}</p>` +
+    `<p class="muted small">${esc(t("newPerDayLeft", { n: data.newLeft(mode), max }))}</p>` +
     `</div>` +
     `<div class="bottom-bar"><p class="bar-info">${esc(info)}</p>` +
     `<button type="button" class="btn primary" id="start" ${sel.length && (p.due || p.fresh) ? "" : "disabled"}>${esc(t("start"))}</button></div>`;
 
+  view.querySelectorAll("[data-mode]").forEach((b) => {
+    b.onclick = () => { data.saveSettings({ mode: b.dataset.mode }); renderTopics(); };
+  });
   view.querySelectorAll("[data-topic]").forEach((cb) => {
     cb.onchange = () => {
       const ids = [...view.querySelectorAll("[data-topic]:checked")].map((x) => x.dataset.topic);
@@ -213,6 +220,11 @@ function renderSettings() {
     `<label class="setting switch-row"><span><span class="setting-title">${esc(text)}</span>` +
     (hint ? `<span class="setting-hint">${esc(hint)}</span>` : "") + `</span>` +
     `<input type="checkbox" class="switch" data-set="${key}" ${s[key] ? "checked" : ""}></label>`;
+  const stepper = (key, text) =>
+    `<label class="setting"><span class="setting-title">${esc(text)}</span>` +
+    `<span class="stepper"><button type="button" class="btn-icon" data-step="-1" aria-label="−">−</button>` +
+    `<input type="number" data-num="${key}" inputmode="numeric" min="0" max="200" value="${Number(s[key]) || 0}">` +
+    `<button type="button" class="btn-icon" data-step="1" aria-label="+">+</button></span></label>`;
   const theme = (v, key) => `<button type="button" data-theme-set="${v}" aria-pressed="${s.theme === v}">${esc(t(key))}</button>`;
   const langBtn = (v, text) => `<button type="button" data-lang="${v}" lang="${v}" aria-pressed="${getLang() === v}">${text}</button>`;
   const paused = data.listenPausedUntil();
@@ -229,10 +241,8 @@ function renderSettings() {
     `<span class="setting-hint">${esc(listenHint)}</span></span>` +
     `<input type="checkbox" class="switch" id="listening" ${data.canListen() ? "checked" : ""}></label>` +
     sw("autoplay", t("autoplay"), t("autoplayHint")) +
-    `<label class="setting"><span class="setting-title">${esc(t("newPerDay"))}</span>` +
-    `<span class="stepper"><button type="button" class="btn-icon" data-step="-1" aria-label="−">−</button>` +
-    `<input type="number" id="new-per-day" inputmode="numeric" min="0" max="200" value="${Number(s.newPerDay) || 0}">` +
-    `<button type="button" class="btn-icon" data-step="1" aria-label="+">+</button></span></label>` +
+    sw("typing", t("typing"), t("typingHint")) + sw("typoForgive", t("typoForgive"), t("typoForgiveHint")) +
+    stepper("newPerDay", t("newPerDayNormal")) + stepper("newPerDayFast", t("newPerDayFastLabel")) +
     `<div class="setting column"><span class="setting-title">${esc(t("theme"))}</span>` +
     `<div class="segmented">${theme("system", "themeSystem")}${theme("light", "themeLight")}${theme("dark", "themeDark")}</div></div>` +
     `</div>` +
@@ -251,15 +261,16 @@ function renderSettings() {
     b.onclick = () => { data.saveSettings({ lang: b.dataset.lang }); applySettings(); render(); };
   });
   document.getElementById("listening").onchange = (e) => { data.setListening(e.target.checked); renderSettings(); };
-  const num = document.getElementById("new-per-day");
-  const saveNum = () => {
-    const v = Math.max(0, Math.min(200, Math.round(Number(num.value) || 0)));
-    num.value = v;
-    data.saveSettings({ newPerDay: v });
-  };
-  num.onchange = saveNum;
-  view.querySelectorAll("[data-step]").forEach((b) => {
-    b.onclick = () => { num.value = (Number(num.value) || 0) + Number(b.dataset.step); saveNum(); };
+  view.querySelectorAll("[data-num]").forEach((num) => {
+    const saveNum = () => {
+      const v = Math.max(0, Math.min(200, Math.round(Number(num.value) || 0)));
+      num.value = v;
+      data.saveSettings({ [num.dataset.num]: v });
+    };
+    num.onchange = saveNum;
+    num.parentElement.querySelectorAll("[data-step]").forEach((b) => {
+      b.onclick = () => { num.value = (Number(num.value) || 0) + Number(b.dataset.step); saveNum(); };
+    });
   });
   view.querySelectorAll("[data-theme-set]").forEach((b) => {
     b.onclick = () => { data.saveSettings({ theme: b.dataset.themeSet }); applySettings(); renderSettings(); };
