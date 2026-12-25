@@ -40,10 +40,10 @@ function renderTopbar(name) {
   }
   const tab = (r, key) => `<a href="#/${r}" class="tab" ${name === r ? 'aria-current="page"' : ""}>${esc(t(key))}</a>`;
   topbar.innerHTML =
-    `<div class="topbar-row"><a class="brand" href="#/topics">${he("עברית")} <span>${esc(t("appTitle"))}</span></a>` +
+    `<div class="topbar-row"><a class="brand" href="#/topics"><span class="flag" aria-hidden="true">🇮🇱</span>${he("עברית")} <span>${esc(t("appTitle"))}</span></a>` +
     `<button type="button" class="btn-lang" id="lang-toggle" title="${esc(t("language"))}" aria-label="${esc(t("language"))}">` +
     `🌐 ${getLang() === "en" ? "English" : "Русский"}</button></div>` +
-    `<nav class="tabs">${tab("topics", "navTopics")}${tab("hidden", "navHidden")}${tab("settings", "navSettings")}</nav>`;
+    `<nav class="tabs">${tab("topics", "navTopics")}${tab("lists", "navLists")}${tab("settings", "navSettings")}</nav>`;
   document.getElementById("lang-toggle").onclick = () => {
     data.saveSettings({ lang: getLang() === "en" ? "ru" : "en" });
     applySettings();
@@ -57,9 +57,14 @@ function render() {
   if (name === "lesson" && !session.isActive()) { location.replace("#/topics"); return; }
   renderTopbar(name);
   if (name === "lesson") return;
-  if (name === "hidden") {
-    hiddenUi.checked.clear();
-    return renderHidden();
+  if (name === "hidden") { // старый адрес
+    store.set("lists-kind", "hidden");
+    location.replace("#/lists");
+    return;
+  }
+  if (name === "lists") {
+    listsUi.checked.clear();
+    return renderLists();
   }
   if (name === "settings") return renderSettings();
   renderTopics();
@@ -101,7 +106,8 @@ function renderTopics() {
 
   view.innerHTML =
     `<div class="page">` +
-    `<div class="segmented mode-switch" role="group">${modeBtn("normal", "modeNormal")}${modeBtn("fast", "modeFast")}</div>` +
+    `<div class="mode-label">${esc(t("learningMode"))}</div>` +
+    `<div class="segmented mode-switch" role="group" aria-label="${esc(t("learningMode"))}">${modeBtn("normal", "modeNormal")}${modeBtn("fast", "modeFast")}</div>` +
     `<p class="muted small mode-hint">${esc(t(mode === "fast" ? "modeHintFast" : "modeHintNormal"))}</p>` +
     (topics.length > 1
       ? `<label class="topic all"><input type="checkbox" id="all-topics" ${allChecked ? "checked" : ""}>` +
@@ -134,72 +140,120 @@ function renderTopics() {
   };
 }
 
-// ---------- скрытые слова ----------
-const hiddenUi = { query: "", topic: "", checked: new Set() };
+// ---------- списки слов: скрытые, выученные, все ----------
+const KINDS = ["hidden", "learned", "all"];
+const listsUi = { query: "", topic: "", checked: new Set() };
 
-const normalize = (s) => String(s || "").toLowerCase().replace(/ё/g, "е").replace(/[֑-ׇ]/g, "");
+const normalize = (s) => String(s || "").toLowerCase().replace(/ё/g, "е").replace(/[\u0591-\u05C7]/g, "");
 
-function filteredHidden() {
-  const q = normalize(hiddenUi.query).trim();
-  return data.hiddenWords().filter((w) => {
-    if (hiddenUi.topic && w.topic !== hiddenUi.topic) return false;
+function listKind() {
+  const k = store.get("lists-kind", "all");
+  return KINDS.includes(k) ? k : "all";
+}
+
+function wordsOf(kind) {
+  if (kind === "hidden") return data.hiddenWords();
+  const all = data.db.topics.flatMap((tp) => data.db.byTopic.get(tp.id) || []);
+  return kind === "learned" ? all.filter((w) => !data.isHidden(w.id) && srs.isLearned(w.id)) : all;
+}
+
+function filteredWords(kind) {
+  const q = normalize(listsUi.query).trim();
+  return wordsOf(kind).filter((w) => {
+    if (listsUi.topic && w.topic !== listsUi.topic) return false;
     if (!q) return true;
     return [w.he, w.nikud, w.ru, w.en, w.translit, w.translit_en, w.id].some((f) => normalize(f).includes(q));
   });
 }
 
-function renderHidden() {
-  const all = data.hiddenWords();
-  if (!all.length) {
-    view.innerHTML = `<div class="page"><h1>${esc(t("hiddenTitle"))}</h1><p class="muted">${esc(t("hiddenEmpty"))}</p></div>`;
-    return;
+// Подпись справа: у выученных — когда повторять, во «Всех словах» — состояние слова.
+function wordMeta(w, kind) {
+  const learned = srs.isLearned(w.id) && !data.isHidden(w.id);
+  if (kind === "learned" || (kind === "all" && learned)) {
+    const due = srs.dueTime(w.id);
+    const when = due <= Date.now() ? t("dueNow")
+      : t("dueOn", { date: new Date(due).toLocaleDateString(getLang(), { day: "numeric", month: "short" }) });
+    return kind === "all" ? `<span class="badge learned">${esc(t("stLearned"))}</span> ${esc(when)}` : esc(when);
   }
-  const topics = data.db.topics.filter((tp) => all.some((w) => w.topic === tp.id));
-  if (hiddenUi.topic && !topics.some((tp) => tp.id === hiddenUi.topic)) hiddenUi.topic = "";
-  view.innerHTML =
-    `<div class="page"><h1>${esc(t("hiddenTitle"))}</h1>` +
-    `<div class="filters">` +
-    `<input type="search" id="h-search" placeholder="${esc(t("search"))}" aria-label="${esc(t("search"))}" value="${esc(hiddenUi.query)}">` +
-    `<select id="h-topic" aria-label="${esc(t("allTopicsFilter"))}"><option value="">${esc(t("allTopicsFilter"))}</option>` +
-    topics.map((tp) => `<option value="${esc(tp.id)}" ${hiddenUi.topic === tp.id ? "selected" : ""}>${esc(topicTitle(tp))}</option>`).join("") +
-    `</select></div><div id="h-list" class="hidden-list"></div></div>` +
-    `<div class="bottom-bar row2"><button type="button" class="btn" id="h-all"></button>` +
-    `<button type="button" class="btn primary" id="h-restore"></button></div>`;
-
-  const search = document.getElementById("h-search");
-  search.oninput = () => { hiddenUi.query = search.value; renderHiddenList(); };
-  document.getElementById("h-topic").onchange = (e) => { hiddenUi.topic = e.target.value; renderHiddenList(); };
-  document.getElementById("h-all").onclick = () => {
-    const list = filteredHidden();
-    const allOn = list.length && list.every((w) => hiddenUi.checked.has(w.id));
-    list.forEach((w) => (allOn ? hiddenUi.checked.delete(w.id) : hiddenUi.checked.add(w.id)));
-    renderHiddenList();
-  };
-  document.getElementById("h-restore").onclick = () => {
-    const ids = [...hiddenUi.checked].filter((id) => data.isHidden(id));
-    if (!ids.length) return;
-    data.unhide(ids);
-    hiddenUi.checked.clear();
-    toast(t("restored", { n: ids.length }));
-    renderHidden();
-  };
-  renderHiddenList();
+  if (kind !== "all") return "";
+  if (data.isHidden(w.id)) return `<span class="badge hidden">${esc(t("stHidden"))}</span>`;
+  if (srs.hasCard(w.id)) return `<span class="badge learning">${esc(t("stLearning"))}</span>`;
+  return `<span class="badge new">${esc(t("stNew"))}</span>`;
 }
 
-function renderHiddenList() {
-  const list = filteredHidden();
+function renderLists() {
+  const kind = listKind();
+  const counts = Object.fromEntries(KINDS.map((k) => [k, wordsOf(k).length]));
+  const kindBtn = (k, key) =>
+    `<button type="button" data-kind="${k}" aria-pressed="${kind === k}">${esc(t(key))} <span class="count">${counts[k]}</span></button>`;
+  const topics = data.db.topics;
+  if (listsUi.topic && !topics.some((tp) => tp.id === listsUi.topic)) listsUi.topic = "";
+  view.innerHTML =
+    `<div class="page"><h1>${esc(t("listsTitle"))}</h1>` +
+    `<div class="segmented kind-switch" role="group">${kindBtn("hidden", "listHidden")}${kindBtn("learned", "listLearned")}${kindBtn("all", "listAll")}</div>` +
+    `<div class="filters">` +
+    `<input type="search" id="h-search" placeholder="${esc(t("search"))}" aria-label="${esc(t("search"))}" value="${esc(listsUi.query)}">` +
+    (topics.length > 1
+      ? `<select id="h-topic" aria-label="${esc(t("allTopicsFilter"))}"><option value="">${esc(t("allTopicsFilter"))}</option>` +
+        topics.map((tp) => `<option value="${esc(tp.id)}" ${listsUi.topic === tp.id ? "selected" : ""}>${esc(topicTitle(tp))}</option>`).join("") +
+        `</select>`
+      : "") +
+    `</div><div id="h-list" class="hidden-list"></div></div>` +
+    (kind === "hidden" && counts.hidden
+      ? `<div class="bottom-bar row2"><button type="button" class="btn" id="h-all"></button>` +
+        `<button type="button" class="btn primary" id="h-restore"></button></div>`
+      : "");
+
+  view.querySelectorAll("[data-kind]").forEach((b) => {
+    b.onclick = () => { store.set("lists-kind", b.dataset.kind); listsUi.checked.clear(); renderLists(); };
+  });
+  const search = document.getElementById("h-search");
+  search.oninput = () => { listsUi.query = search.value; renderList(); };
+  const topicSel = document.getElementById("h-topic");
+  if (topicSel) topicSel.onchange = (e) => { listsUi.topic = e.target.value; renderList(); };
+  const allBtn = document.getElementById("h-all");
+  if (allBtn) {
+    allBtn.onclick = () => {
+      const list = filteredWords("hidden");
+      const allOn = list.length && list.every((w) => listsUi.checked.has(w.id));
+      list.forEach((w) => (allOn ? listsUi.checked.delete(w.id) : listsUi.checked.add(w.id)));
+      renderList();
+    };
+    document.getElementById("h-restore").onclick = () => {
+      const ids = [...listsUi.checked].filter((id) => data.isHidden(id));
+      if (!ids.length) return;
+      data.unhide(ids);
+      listsUi.checked.clear();
+      toast(t("restored", { n: ids.length }));
+      renderLists();
+    };
+  }
+  renderList();
+}
+
+function renderList() {
+  const kind = listKind();
+  const list = filteredWords(kind);
   const box = document.getElementById("h-list");
+  const empty = !wordsOf(kind).length
+    ? t(kind === "hidden" ? "hiddenEmpty" : kind === "learned" ? "learnedEmpty" : "nothingFound")
+    : t("nothingFound");
+  const text = (w) =>
+    `<span class="hidden-text"><span class="hidden-he">${he(displayHe(w))}</span>` +
+    `<span class="hidden-tr">${esc(meaning(w))}</span></span>`;
   box.innerHTML = list.length
-    ? list.map((w) =>
-      `<div class="hidden-row"><label class="hidden-check">` +
-      `<input type="checkbox" data-id="${esc(w.id)}" ${hiddenUi.checked.has(w.id) ? "checked" : ""}>` +
-      `<span class="hidden-text"><span class="hidden-he">${he(displayHe(w))}</span>` +
-      `<span class="hidden-tr">${esc(meaning(w))}</span></span></label>` +
-      soundButtons(`${w.id}.mp3`, w.audio) + `</div>`).join("")
-    : `<p class="muted">${esc(t("nothingFound"))}</p>`;
+    ? list.map((w) => {
+      const meta = wordMeta(w, kind);
+      const body = kind === "hidden"
+        ? `<label class="hidden-check"><input type="checkbox" data-id="${esc(w.id)}" ${listsUi.checked.has(w.id) ? "checked" : ""}>${text(w)}</label>`
+        : `<div class="hidden-check">${text(w)}</div>`;
+      return `<div class="hidden-row">${body}` + (meta ? `<span class="word-meta">${meta}</span>` : "") +
+        soundButtons(`${w.id}.mp3`, w.audio) + `</div>`;
+    }).join("")
+    : `<p class="muted">${esc(empty)}</p>`;
   box.querySelectorAll("input[data-id]").forEach((cb) => {
     cb.onchange = () => {
-      cb.checked ? hiddenUi.checked.add(cb.dataset.id) : hiddenUi.checked.delete(cb.dataset.id);
+      cb.checked ? listsUi.checked.add(cb.dataset.id) : listsUi.checked.delete(cb.dataset.id);
       updateHiddenButtons();
     };
   });
@@ -207,11 +261,12 @@ function renderHiddenList() {
 }
 
 function updateHiddenButtons() {
-  const list = filteredHidden();
-  const allOn = list.length && list.every((w) => hiddenUi.checked.has(w.id));
-  const n = [...hiddenUi.checked].filter((id) => data.isHidden(id)).length;
   const a = document.getElementById("h-all");
   const r = document.getElementById("h-restore");
+  if (!a || !r) return;
+  const list = filteredWords("hidden");
+  const allOn = list.length && list.every((w) => listsUi.checked.has(w.id));
+  const n = [...listsUi.checked].filter((id) => data.isHidden(id)).length;
   a.textContent = allOn ? t("unselectAll") : t("selectAll");
   a.disabled = !list.length;
   r.textContent = n ? `${t("restore")} (${n})` : t("restore");

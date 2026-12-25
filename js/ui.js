@@ -40,11 +40,12 @@ export function displayHe(word) {
 // Слово на иврите + транслитерация + звук (без подсказок перевода).
 export function wordHead(word) {
   const tr = settings().translit ? field(word, "translit") : "";
-  return `<div class="word-head">` +
-    `<div class="word-he">${he(displayHe(word))}</div>` +
+  // 🔊 и 🐢 — столбиком слева, на уровне слова: не занимают места по высоте
+  const snd = soundButtons(`${word.id}.mp3`, word.audio);
+  return `<div class="word-head${snd ? " has-sound" : ""}">${snd}` +
+    `<div class="word-main"><div class="word-he">${he(displayHe(word))}</div>` +
     (tr ? `<div class="translit">${esc(tr)}</div>` : "") +
-    soundButtons(`${word.id}.mp3`, word.audio) +
-    `</div>`;
+    `</div></div>`;
 }
 
 // Подсказки: эмодзи, перевод, грамматика, пример.
@@ -56,11 +57,16 @@ export function wordDetails(word, qlang) {
     `<div class="meaning">${esc(meaning(word, qlang))}</div>` +
     (grammar ? `<div class="grammar">${mixed(grammar)}</div>` : "") +
     (word.example
-      ? `<div class="example"><div class="example-he">${he(word.example)}${soundButtons(`${word.id}_ex.mp3`, word.audio_ex)}</div>` +
+      ? `<div class="example">${exampleLine(word.example, `${word.id}_ex.mp3`, word.audio_ex)}` +
         (exTr ? `<div class="example-tr">${esc(exTr)}</div>` : "") + `</div>`
       : "") +
     moreHtml(word) +
     `</div>`;
+}
+
+function exampleLine(text, file, version) {
+  const snd = soundButtons(file, version);
+  return `<div class="example-he${snd ? " has-sound" : ""}">${snd}${he(text)}</div>`;
 }
 
 // «Подробнее»: корень и второй пример. Открыто/закрыто — запоминается.
@@ -73,7 +79,7 @@ function moreHtml(word) {
     (word.root ? `<div class="root"><span class="more-label">${esc(t("root"))}</span>${he(word.root, "root-he")}</div>` : "") +
     (word.example2
       ? `<div class="example"><div class="more-label">${esc(t("example2"))}</div>` +
-        `<div class="example-he">${he(word.example2)}${soundButtons(`${word.id}_ex2.mp3`, word.audio_ex2)}</div>` +
+        exampleLine(word.example2, `${word.id}_ex2.mp3`, word.audio_ex2) +
         (ex2Tr ? `<div class="example-tr">${esc(ex2Tr)}</div>` : "") + `</div>`
       : "") +
     `</div>`;
