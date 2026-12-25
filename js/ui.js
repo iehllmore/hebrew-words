@@ -1,0 +1,105 @@
+// Общие кусочки разметки.
+import { t, meaning, field } from "./i18n.js";
+import { settings, saveSettings } from "./data.js";
+
+const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ESC[c]);
+
+// Иврит всегда в lang="he" dir="rtl".
+export function he(text, cls = "") {
+  return `<span class="he ${cls}" lang="he" dir="rtl">${esc(text)}</span>`;
+}
+
+// Смешанный текст («м.р., פעילויות גופניות»): ивритские куски оборачиваются.
+const HE_RUN = /[֐-׿](?:[֐-׿\s'"׳״\-־]*[֐-׿])?['׳]?/g;
+export function mixed(text) {
+  // Только иврит (например «נ', פעילויות גופניות») — одним блоком справа налево.
+  if (/[֐-׿]/.test(text) && !/[A-Za-zА-Яа-яЁё]/.test(text)) return he(text);
+  let out = "";
+  let last = 0;
+  for (const m of String(text ?? "").matchAll(HE_RUN)) {
+    out += esc(text.slice(last, m.index)) + he(m[0]);
+    last = m.index + m[0].length;
+  }
+  return out + esc(String(text ?? "").slice(last));
+}
+
+export function soundButtons(file, version, big = false) {
+  if (!file || !version) return "";
+  const cls = big ? "btn-sound big" : "btn-sound";
+  return `<span class="sound">` +
+    `<button type="button" class="${cls}" data-play="${esc(file)}" data-ver="${esc(version)}" aria-label="${esc(t("play"))}" title="${esc(t("play"))}">🔊</button>` +
+    `<button type="button" class="${cls}" data-play="${esc(file)}" data-ver="${esc(version)}" data-slow="1" aria-label="${esc(t("playSlow"))}" title="${esc(t("playSlow"))}">🐢</button>` +
+    `</span>`;
+}
+
+export function displayHe(word) {
+  return settings().nikud && word.nikud ? word.nikud : word.he;
+}
+
+// Слово на иврите + транслитерация + звук (без подсказок перевода).
+export function wordHead(word) {
+  const tr = settings().translit ? field(word, "translit") : "";
+  return `<div class="word-head">` +
+    `<div class="word-he">${he(displayHe(word))}</div>` +
+    (tr ? `<div class="translit">${esc(tr)}</div>` : "") +
+    soundButtons(`${word.id}.mp3`, word.audio) +
+    `</div>`;
+}
+
+// Подсказки: эмодзи, перевод, грамматика, пример.
+export function wordDetails(word, qlang) {
+  const grammar = field(word, "grammar");
+  const exTr = field(word, "example_ru");
+  return `<div class="word-details">` +
+    (word.emoji ? `<div class="emoji" aria-hidden="true">${esc(word.emoji)}</div>` : "") +
+    `<div class="meaning">${esc(meaning(word, qlang))}</div>` +
+    (grammar ? `<div class="grammar">${mixed(grammar)}</div>` : "") +
+    (word.example
+      ? `<div class="example"><div class="example-he">${he(word.example)}${soundButtons(`${word.id}_ex.mp3`, word.audio_ex)}</div>` +
+        (exTr ? `<div class="example-tr">${esc(exTr)}</div>` : "") + `</div>`
+      : "") +
+    moreHtml(word) +
+    `</div>`;
+}
+
+// «Подробнее»: корень и второй пример. Открыто/закрыто — запоминается.
+function moreHtml(word) {
+  if (!word.root && !word.example2) return "";
+  const open = !!settings().moreOpen;
+  const ex2Tr = field(word, "example2_ru");
+  return `<button type="button" class="btn-more" data-more aria-expanded="${open}">${esc(t(open ? "less" : "more"))}</button>` +
+    `<div class="more"${open ? "" : " hidden"}>` +
+    (word.root ? `<div class="root"><span class="more-label">${esc(t("root"))}</span>${he(word.root, "root-he")}</div>` : "") +
+    (word.example2
+      ? `<div class="example"><div class="more-label">${esc(t("example2"))}</div>` +
+        `<div class="example-he">${he(word.example2)}${soundButtons(`${word.id}_ex2.mp3`, word.audio_ex2)}</div>` +
+        (ex2Tr ? `<div class="example-tr">${esc(ex2Tr)}</div>` : "") + `</div>`
+      : "") +
+    `</div>`;
+}
+
+export function toggleMore(button) {
+  const open = button.getAttribute("aria-expanded") !== "true";
+  saveSettings({ moreOpen: open });
+  button.setAttribute("aria-expanded", String(open));
+  button.textContent = t(open ? "less" : "more");
+  const box = button.nextElementSibling;
+  if (box) box.hidden = !open;
+}
+
+let toastTimer = null;
+export function toast(text, { action, onAction, ms = 3000 } = {}) {
+  const el = document.getElementById("toast");
+  clearTimeout(toastTimer);
+  el.innerHTML = `<span>${esc(text)}</span>` + (action ? `<button type="button" class="toast-action">${esc(action)}</button>` : "");
+  el.hidden = false;
+  if (action) {
+    el.querySelector(".toast-action").onclick = () => {
+      el.hidden = true;
+      clearTimeout(toastTimer);
+      onAction && onAction();
+    };
+  }
+  toastTimer = setTimeout(() => { el.hidden = true; }, ms);
+}

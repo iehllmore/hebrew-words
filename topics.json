@@ -1,0 +1,11 @@
+{
+  "topics": [
+    {
+      "id": "hebrew_sports_and_games",
+      "file": "topics/hebrew_sports_and_games.csv",
+      "title_ru": "Спорт и игры",
+      "title_en": "Sports and games",
+      "count": 147
+    }
+  ]
+}

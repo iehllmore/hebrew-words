@@ -1,0 +1,5 @@
+.venv/
+.idea/
+__pycache__/
+audio/*.tmp
+main.py
