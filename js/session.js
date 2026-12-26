@@ -45,6 +45,11 @@ export function stop() {
   S = null;
 }
 
+// Человек читает или слушает (нажал «Подробнее», 🔊, Aa) — автопереход быстрого режима отменяется.
+export function cancelAuto() {
+  if (S) S.auto = null;
+}
+
 // Перерисовать (например, после смены языка).
 export function refresh() {
   if (S) render(false);
@@ -161,9 +166,9 @@ function autoNext(item, word) {
 const overlap = (a, b) => a.some((x) => b.includes(x));
 
 // Часть речи по колонке grammar: глаголы (и глагольные выражения), прилагательные, остальное — существительные.
-function pos(w) {
+export function pos(w) {
   const g = `${w.grammar || ""} ${w.grammar_en || ""}`.toLowerCase();
-  if (/глаг|выраж|verb|expr/.test(g)) return "verb";
+  if (/глаг|выраж|verb|\bv\.|expr/.test(g)) return "verb";
   if (/прил|adj/.test(g)) return "adj";
   return "noun";
 }
@@ -296,9 +301,7 @@ const bottom = (html) => `<div class="bottom-bar">${html}</div>`;
 const btn = (act, text, cls = "") => `<button type="button" class="btn ${cls}" data-act="${act}">${esc(text)}</button>`;
 
 function renderIntro(item, word) {
-  const buttons = S.mode === "fast"
-    ? `<div class="row2">${btn("known", t("known"))}${btn("next", t("next"), "primary")}</div>`
-    : btn("next", t("next"), "primary");
+  const buttons = `<div class="row2">${btn("known", t("known"))}${btn("next", t("next"), "primary")}</div>`;
   return `<div class="card-area">${wordHead(word)}${wordDetails(word)}</div>` + bottom(buttons);
 }
 
@@ -417,6 +420,7 @@ function act(action, item) {
   if (!S) return;
   if (action === "exit") return S.onExit();
   if (action === "view") {
+    S.auto = null;
     S.panelOpen = !S.panelOpen;
     return renderTopbar();
   }
@@ -494,12 +498,13 @@ function act(action, item) {
   }
 }
 
-// «Уже знаю» (быстрый режим): оценка «Легко» без проверки. Слово остаётся в повторениях.
+// «Уже знаю»: оценка «Легко» без проверки, упражнения этого слова в занятии не ставятся.
+// Слово остаётся в повторениях. «Отменить» возвращает знакомство с теми же упражнениями.
 function markKnown(item) {
   const session = S;
   const id = item.id;
   const snap = srs.snapshot(id);
-  srs.review(id, Rating.Easy, { fast: true });
+  srs.review(id, Rating.Easy, { fast: S.mode === "fast" });
   wordState(id).rated = true;
   next();
   toast(t("knownToast"), {

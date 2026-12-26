@@ -5,7 +5,7 @@ import * as srs from "./srs.js";
 import * as audio from "./audio.js";
 import * as session from "./session.js";
 import { t, setLang, getLang, topicTitle, meaning } from "./i18n.js";
-import { esc, he, displayHe, soundButtons, toast, toggleMore } from "./ui.js";
+import { esc, he, displayHe, soundButtons, toast, toggleMore, wordInfo } from "./ui.js";
 
 const view = document.getElementById("view");
 const topbar = document.getElementById("topbar");
@@ -64,6 +64,7 @@ function render() {
   }
   if (name === "lists") {
     listsUi.checked.clear();
+    listsUi.open.clear();
     return renderLists();
   }
   if (name === "settings") return renderSettings();
@@ -143,7 +144,7 @@ function renderTopics() {
 
 // ---------- списки слов: скрытые, выученные, все ----------
 const KINDS = ["hidden", "learned", "all"];
-const listsUi = { query: "", topic: "", checked: new Set() };
+const listsUi = { query: "", topic: "", checked: new Set(), open: new Set() };
 
 const normalize = (s) => String(s || "").toLowerCase().replace(/ё/g, "е").replace(/[\u0591-\u05C7]/g, "");
 
@@ -207,7 +208,7 @@ function renderLists() {
       : "");
 
   view.querySelectorAll("[data-kind]").forEach((b) => {
-    b.onclick = () => { store.set("lists-kind", b.dataset.kind); listsUi.checked.clear(); renderLists(); };
+    b.onclick = () => { store.set("lists-kind", b.dataset.kind); listsUi.checked.clear(); listsUi.open.clear(); renderLists(); };
   });
   const search = document.getElementById("h-search");
   search.oninput = () => { listsUi.query = search.value; renderList(); };
@@ -246,13 +247,36 @@ function renderList() {
   box.innerHTML = list.length
     ? list.map((w) => {
       const meta = wordMeta(w, kind);
-      const body = kind === "hidden"
-        ? `<label class="hidden-check"><input type="checkbox" data-id="${esc(w.id)}" ${listsUi.checked.has(w.id) ? "checked" : ""}>${text(w)}</label>`
-        : `<div class="hidden-check">${text(w)}</div>`;
-      return `<div class="hidden-row">${body}` + (meta ? `<span class="word-meta">${meta}</span>` : "") +
-        soundButtons(`${w.id}.mp3`, w.audio) + `</div>`;
+      if (kind === "hidden") {
+        return `<div class="hidden-row"><label class="hidden-check"><input type="checkbox" data-id="${esc(w.id)}" ${listsUi.checked.has(w.id) ? "checked" : ""}>${text(w)}</label>` +
+          (meta ? `<span class="word-meta">${meta}</span>` : "") + soundButtons(`${w.id}.mp3`, w.audio) + `</div>`;
+      }
+      // «Все слова», «Выученные»: по нажатию на строку под ней раскрываются подробности
+      const open = listsUi.open.has(w.id);
+      return `<div class="list-item${open ? " open" : ""}">` +
+        `<div class="hidden-row" data-row="${esc(w.id)}" role="button" tabindex="0" aria-expanded="${open}">` +
+        `<div class="hidden-check">${text(w)}</div>` + (meta ? `<span class="word-meta">${meta}</span>` : "") +
+        soundButtons(`${w.id}.mp3`, w.audio) + `</div>` +
+        `<div class="row-details"${open ? "" : " hidden"}>${open ? wordInfo(w) : ""}</div></div>`;
     }).join("")
     : `<p class="muted">${esc(empty)}</p>`;
+  box.querySelectorAll("[data-row]").forEach((row) => {
+    const toggle = () => {
+      const id = row.dataset.row;
+      const open = !listsUi.open.has(id);
+      open ? listsUi.open.add(id) : listsUi.open.delete(id);
+      const item = row.parentElement;
+      const details = row.nextElementSibling;
+      details.innerHTML = open ? wordInfo(data.db.words.get(id)) : "";
+      details.hidden = !open;
+      item.classList.toggle("open", open);
+      row.setAttribute("aria-expanded", String(open));
+    };
+    row.onclick = (e) => { if (!e.target.closest("button")) toggle(); };
+    row.onkeydown = (e) => {
+      if ((e.key === "Enter" || e.key === " ") && e.target === row) { e.preventDefault(); toggle(); }
+    };
+  });
   box.querySelectorAll("input[data-id]").forEach((cb) => {
     cb.onchange = () => {
       cb.checked ? listsUi.checked.add(cb.dataset.id) : listsUi.checked.delete(cb.dataset.id);
@@ -388,6 +412,7 @@ document.addEventListener("click", (e) => {
   if (b) audio.play(b.dataset.play, b.dataset.ver, b.dataset.slow === "1");
   const more = e.target.closest("[data-more]");
   if (more) toggleMore(more);
+  if (b || more) session.cancelAuto(); // читает или слушает — карточка не уходит сама
 });
 
 window.addEventListener("hashchange", render);

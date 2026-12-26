@@ -66,6 +66,23 @@ export function wordDetails(word, qlang) {
     `</div>`;
 }
 
+// Компактные подробности для «Списков слов»: грамматика, корень, примеры со звуком, другое значение.
+export function wordInfo(word) {
+  const grammar = field(word, "grammar");
+  const ex = (text, tr, file, ver, label) => text
+    ? `<div class="example">${label ? `<div class="more-label">${esc(label)}</div>` : ""}${exampleLine(text, file, ver)}` +
+      (tr ? `<div class="example-tr">${esc(tr)}</div>` : "") + `</div>`
+    : "";
+  const alt = field(word, "alt_ru");
+  return `<div class="word-info">` +
+    (grammar ? `<div class="grammar">${mixed(grammar)}</div>` : "") +
+    (word.root ? `<div class="root"><span class="more-label">${esc(t("root"))}</span>${he(word.root, "root-he")}</div>` : "") +
+    ex(word.example, field(word, "example_ru"), `${word.id}_ex.mp3`, word.audio_ex, t("example")) +
+    ex(word.example2, field(word, "example2_ru"), `${word.id}_ex2.mp3`, word.audio_ex2, t("example2")) +
+    (alt ? altHtml(word, alt) : "") +
+    `</div>`;
+}
+
 function exampleLine(text, file, version) {
   const snd = soundButtons(file, version);
   return `<div class="example-he${snd ? " has-sound" : ""}">${snd}${he(text)}</div>`;

@@ -3,6 +3,7 @@ import { esc } from "./ui.js";
 
 const NIKUD = /[֑-ׇ]/g;
 const NOT_LETTER = /[^א-ת]/g;
+const TAIL_PREP = /\s+[א-ת]{1,2}[-־]\s*$/; // пробел + 1–2 буквы + дефис или макаф в конце
 
 // Только ивритские буквы: без огласовок, пробелов, знаков, апострофов, кавычек и дефисов.
 export const letters = (s) => String(s || "").replace(NIKUD, "").replace(NOT_LETTER, "");
@@ -17,6 +18,10 @@ export function forms(word) {
     for (const part of [plain, ...plain.split(/[,/]/)]) {
       const key = letters(part);
       if (key && !out.has(key)) out.set(key, part.trim());
+      // «להתחרות ב-»: подходит и без предлога с дефисом в конце — «להתחרות»
+      const bare = part.replace(TAIL_PREP, "");
+      const bareKey = letters(bare);
+      if (bare !== part && bareKey && !out.has(bareKey)) out.set(bareKey, part.trim());
     }
   }
   return out;
