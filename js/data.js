@@ -37,14 +37,20 @@ export async function load() {
 
 // ---------- настройки ----------
 const DEFAULTS = {
-  nikud: true, translit: true, autoplay: false, newPerDay: 10, theme: "system", lang: "ru",
+  nikud: true, translit: "after", autoplay: false, newPerDay: 10, theme: "system", lang: "ru",
   listening: true, noListenUntil: 0, moreOpen: false,
   mode: "normal", newPerDayFast: 20, typing: false, typoForgive: true,
 };
 
+export const TRANSLIT = ["always", "after", "never"];
+
 export function settings() {
-  const s = store.get("settings", {});
-  return { ...DEFAULTS, ...(s && typeof s === "object" ? s : {}) };
+  const saved = store.get("settings", {});
+  const s = { ...DEFAULTS, ...(saved && typeof saved === "object" ? saved : {}) };
+  // старые файлы: translit был true/false
+  if (typeof s.translit === "boolean") s.translit = s.translit ? "after" : "never";
+  if (!TRANSLIT.includes(s.translit)) s.translit = "after";
+  return s;
 }
 
 export function saveSettings(patch) {

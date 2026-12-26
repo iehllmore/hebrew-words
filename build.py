@@ -236,6 +236,9 @@ def main():
             if row["nikud"] and not letters_match(row["he"], row["nikud"]):
                 report.warn(f"{where} ({wid}): буквы в he и nikud не совпадают: "
                             f"he={letters(row['he'])}  nikud={letters(row['nikud'])}")
+            if row["nikud"] and len(row["he"].split()) != len(row["nikud"].split()):
+                report.warn(f"{where} ({wid}): разное число слов в he ({len(row['he'].split())}) "
+                            f"и nikud ({len(row['nikud'].split())}): «{row['he']}» / «{row['nikud']}»")
             if not row["en"]:
                 no_en.append(wid)
 

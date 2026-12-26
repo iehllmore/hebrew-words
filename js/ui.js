@@ -38,8 +38,10 @@ export function displayHe(word) {
 }
 
 // Слово на иврите + транслитерация + звук (без подсказок перевода).
-export function wordHead(word) {
-  const tr = settings().translit ? field(word, "translit") : "";
+// revealed: ответ уже дан (или это знакомство) — тогда транслитерация «после ответа» видна.
+export function wordHead(word, revealed = true) {
+  const mode = settings().translit;
+  const tr = mode === "always" || (mode === "after" && revealed) ? field(word, "translit") : "";
   // 🔊 и 🐢 — столбиком слева, на уровне слова: не занимают места по высоте
   const snd = soundButtons(`${word.id}.mp3`, word.audio);
   return `<div class="word-head${snd ? " has-sound" : ""}">${snd}` +

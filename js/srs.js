@@ -4,22 +4,52 @@ import * as store from "./store.js";
 
 export const Rating = { Again: 1, Hard: 2, Good: 3, Easy: 4 };
 const State = { New: 0, Learning: 1, Review: 2, Relearning: 3 };
+const DAY = 86400000;
+
+// Целевая вероятность вспомнить. 0.93: новое слово «Помню» — через ~1,5 дня, «Легко» — через ~месяц.
+export const DESIRED_RETENTION = 0.93;
+// «Выучено» — интервал до следующего повторения от 21 дня.
+export const LEARNED_DAYS = 21;
+const MIGRATION = "retention-0.93";
 
 let scheduler = null;
 let fastScheduler = null;
 let cards = {};
 
 export async function init() {
-  scheduler = await FSRS.DefaultScheduler({ enableFuzz: true });
+  scheduler = await FSRS.DefaultScheduler({ enableFuzz: true, desiredRetention: DESIRED_RETENTION });
   // Быстрый режим: один шаг обучения и graduatingInterval = 1 день. Тогда у «Помню» нет
   // своего короткого шага и ts-fsrs ставит интервал не меньше дня: слово на сегодня закончено.
-  fastScheduler = await FSRS.DefaultScheduler({ enableFuzz: true, learningSteps: ["1m"], graduatingInterval: 1 });
+  fastScheduler = await FSRS.DefaultScheduler({
+    enableFuzz: true, desiredRetention: DESIRED_RETENTION, learningSteps: ["1m"], graduatingInterval: 1,
+  });
   reload();
 }
 
 export function reload() {
   const saved = store.get("cards", {});
   cards = saved && typeof saved === "object" ? saved : {};
+  migrate();
+}
+
+// Один раз (и после загрузки старого файла прогресса): даты повторения начатых слов
+// пересчитываются под новую целевую вероятность — средствами ts-fsrs (model.nextInterval).
+function migrate() {
+  const done = store.get("migrations", []);
+  const list = Array.isArray(done) ? done : [];
+  if (list.includes(MIGRATION)) return;
+  let changed = false;
+  for (const c of Object.values(cards)) {
+    if (!c || c.state !== State.Review || !c.lastReviewAt) continue;
+    let days;
+    try { days = scheduler.model.nextInterval(revive(c), DESIRED_RETENTION); } catch { continue; }
+    if (!Number.isFinite(days) || days <= 0) continue;
+    c.dueAt = new Date(new Date(c.lastReviewAt).getTime() + days * DAY).toISOString();
+    c.scheduledDays = days;
+    changed = true;
+  }
+  if (changed) store.set("cards", cards);
+  store.set("migrations", [...list, MIGRATION]);
 }
 
 // В localStorage даты лежат строками; библиотеке нужны Date.
@@ -62,7 +92,8 @@ export function dueTime(id) {
 
 export function isLearned(id) {
   const c = cards[id];
-  return !!c && (c.state === State.Review || c.state === State.Relearning);
+  if (!c || !c.lastReviewAt) return false;
+  return (new Date(c.dueAt) - new Date(c.lastReviewAt)) / DAY >= LEARNED_DAYS;
 }
 
 export function isDue(id, now = Date.now()) {

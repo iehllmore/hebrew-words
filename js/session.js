@@ -7,11 +7,12 @@ import * as audio from "./audio.js";
 import * as typing from "./typing.js";
 import { t, getLang, questionLang, meaning } from "./i18n.js";
 import { esc, he, wordHead, wordDetails, toast } from "./ui.js";
+import { parts } from "./typing.js";
 
 const HOUR = 60 * 60 * 1000;
 const GAP = 3;                 // через сколько заданий слово возвращается
 const FAST_GAP = 5;            // быстрый режим: проверка не раньше чем через 5 других экранов
-const SOON = 60 * 60 * 1000;   // срок меньше часа — повторяем в этом же занятии
+export const MAX_REVIEWS = 30; // повторений за одно занятие, остальные — в следующем
 
 let S = null;
 let view = null;
@@ -29,9 +30,9 @@ export function start(topicIds, el, bar, onExit) {
   const active = data.activeWords(topicIds);
   const due = active.filter((w) => srs.isDue(w.id, now)).sort((a, b) => srs.dueTime(a.id) - srs.dueTime(b.id));
   const fresh = active.filter((w) => !srs.hasCard(w.id)).slice(0, data.newPerLesson(mode));
-  const queue = due.map((w) => ({ id: w.id, type: pickType(w), steps: [] }));
+  const queue = due.slice(0, MAX_REVIEWS).map((w) => ({ id: w.id, type: pickType(w), steps: [] }));
   for (const w of fresh) queue.push({ id: w.id, type: "intro", steps: mode === "fast" ? [] : newSteps(w) });
-  S = { mode, queue, current: null, done: 0, answers: 0, wrong: 0, onExit, auto: null };
+  S = { mode, queue, current: null, done: 0, answers: 0, wrong: 0, onExit, auto: null, words: new Map() };
   document.addEventListener("keydown", onKey);
   document.addEventListener("click", onOutsideClick);
   next();
@@ -52,8 +53,10 @@ export function refresh() {
 export function plan(topicIds, mode = data.settings().mode) {
   const now = Date.now();
   const active = data.activeWords(topicIds);
+  const dueTotal = active.filter((w) => srs.isDue(w.id, now)).length;
   return {
-    due: active.filter((w) => srs.isDue(w.id, now)).length,
+    due: Math.min(dueTotal, MAX_REVIEWS),
+    dueTotal,
     fresh: Math.min(data.newPerLesson(mode), active.filter((w) => !srs.hasCard(w.id)).length),
   };
 }
@@ -69,7 +72,7 @@ function newSteps(w) {
 // Следующий шаг; «на слух» и «печатать» пропускаются, если они сейчас выключены.
 function followUp(item) {
   const steps = item.steps.filter((x) => (x !== "listen" || data.canListen()) && (x !== "type" || canType()));
-  return steps.length ? { id: item.id, type: steps[0], steps: steps.slice(1), recovery: item.recovery } : null;
+  return steps.length ? { id: item.id, type: steps[0], steps: steps.slice(1) } : null;
 }
 
 // Тип упражнения при повторении.
@@ -100,26 +103,44 @@ function next() {
   render(true);
 }
 
+// Состояние слова в этом занятии: rated — итоговая оценка уже в FSRS, multi — новое слово (несколько упражнений).
+function wordState(id) {
+  if (!S.words.has(id)) S.words.set(id, { rated: false, multi: false });
+  return S.words.get(id);
+}
+
+// Одна итоговая оценка за занятие.
+// Ошибка — «Не помню» сразу (если выйти посреди занятия, она не потеряется), и слово повторяется до верного ответа.
+// Всё верно — «Помню», когда слово на это занятие закончено (у повторения карточкой — оценка с кнопки).
+// Незаконченное слово без ошибок FSRS не трогает: новое останется новым, повторение — к повторению.
 function answer(item, rating) {
   const word = data.db.words.get(item.id);
-  // Быстрый режим: верный ответ — по «быстрому» планировщику (не раньше завтра).
-  // Ошибка и упражнения после ошибки — по обычному, чтобы слово вернулось сегодня.
-  const fast = S.mode === "fast" && rating !== Rating.Again && !item.recovery;
-  const card = srs.review(item.id, rating, { fast });
+  const st = wordState(item.id);
   S.answers++;
-  if (rating === Rating.Again) S.wrong++;
-
-  if (item.fastCheck && rating === Rating.Again) {
-    // все упражнения обычного режима; то, в котором ошиблись, — последним
-    const steps = newSteps(word).filter((x) => x !== item.type).concat(item.type);
-    const step = followUp({ id: item.id, steps, recovery: true });
-    if (step) insert(step);
+  if (rating === Rating.Again) {
+    S.wrong++;
+    if (!st.rated) {
+      srs.review(item.id, Rating.Again);
+      st.rated = true;
+    }
+    if (item.fastCheck) {
+      // быстрый режим: все упражнения обычного режима; то, в котором ошиблись, — последним
+      const steps = newSteps(word).filter((x) => x !== item.type).concat(item.type);
+      insert(followUp({ id: item.id, steps }) || { id: item.id, type: pickType(word, item.type), steps: [] });
+      return;
+    }
+    insert(followUp(item) || { id: item.id, type: pickType(word, item.type), steps: [] });
     return;
   }
   const step = followUp(item);
-  if (step) insert(step);
-  else if (new Date(card.dueAt).getTime() - Date.now() < SOON) {
-    insert({ id: item.id, type: pickType(word, item.type), steps: [], recovery: item.recovery });
+  if (step) {
+    insert(step);
+    return;
+  }
+  if (!st.rated) {
+    // быстрый режим: «Помню» по «быстрому» планировщику — не раньше завтра
+    srs.review(item.id, st.multi ? Rating.Good : rating, { fast: S.mode === "fast" });
+    st.rated = true;
   }
 }
 
@@ -137,9 +158,15 @@ function autoNext(item, word) {
 }
 
 // ---------- варианты ответа ----------
-const parts = (s) => String(s || "").toLowerCase().replace(/ё/g, "е")
-  .split(/[,;/()]+/).map((x) => x.trim()).filter(Boolean);
 const overlap = (a, b) => a.some((x) => b.includes(x));
+
+// Часть речи по колонке grammar: глаголы (и глагольные выражения), прилагательные, остальное — существительные.
+function pos(w) {
+  const g = `${w.grammar || ""} ${w.grammar_en || ""}`.toLowerCase();
+  if (/глаг|выраж|verb|expr/.test(g)) return "verb";
+  if (/прил|adj/.test(g)) return "adj";
+  return "noun";
+}
 
 function conflicts(cand, chosen) {
   return chosen.some((c) =>
@@ -155,9 +182,12 @@ function shuffle(a) {
 }
 
 function buildOptions(word) {
-  const same = shuffle(data.activeWords([word.topic]));
-  const other = shuffle(data.activeWords(data.db.topics.map((x) => x.id).filter((id) => id !== word.topic)));
-  const pool = [...same, ...other];
+  // сначала та же часть речи (из той же темы, потом из других), потом остальные
+  const p = pos(word);
+  const same = data.activeWords([word.topic]);
+  const other = data.activeWords(data.db.topics.map((x) => x.id).filter((id) => id !== word.topic));
+  const pick = (list, match) => shuffle(list.filter((w) => (pos(w) === p) === match));
+  const pool = [...pick(same, true), ...pick(other, true), ...pick(same, false), ...pick(other, false)];
   const tryPick = (needEn) => {
     const chosen = [word];
     for (const c of pool) {
@@ -232,7 +262,10 @@ function renderPanel() {
     `<label class="setting switch-row"><span><span class="setting-title">${esc(text)}</span>` +
     (hint ? `<span class="setting-hint">${esc(hint)}</span>` : "") + `</span>` +
     `<input type="checkbox" class="switch" data-quick="${key}" ${on ? "checked" : ""}></label>`;
-  panel.innerHTML = row("nikud", t("showNikud"), s.nikud) + row("translit", t("showTranslit"), s.translit) +
+  const trSeg = `<div class="setting column"><span class="setting-title">${esc(t("showTranslit"))}</span><div class="segmented">` +
+    data.TRANSLIT.map((v) => `<button type="button" data-quick-tr="${v}" aria-pressed="${s.translit === v}">${esc(t("translit_" + v))}</button>`).join("") +
+    `</div></div>`;
+  panel.innerHTML = row("nikud", t("showNikud"), s.nikud) + trSeg +
     row("listening", t("canListen"), data.canListen(),
       paused ? t("listenPausedUntil", { time: paused.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }) : "");
   panel.querySelectorAll("[data-quick]").forEach((cb) => {
@@ -243,11 +276,15 @@ function renderPanel() {
       render(false);
     };
   });
+  panel.querySelectorAll("[data-quick-tr]").forEach((b) => {
+    b.onclick = () => { data.saveSettings({ translit: b.dataset.quickTr }); render(false); };
+  });
 }
 
 function onOutsideClick(e) {
   if (!S || !S.panelOpen) return;
-  if (e.target.closest(".quick-panel") || e.target.closest("[data-act=view]")) return;
+  // кнопка внутри панели уже перерисовалась (её нет в документе) — это нажатие в панели, а не мимо
+  if (!e.target.isConnected || e.target.closest(".quick-panel") || e.target.closest("[data-act=view]")) return;
   S.panelOpen = false;
   renderPanel();
   const b = topbar.querySelector("[data-act=view]");
@@ -267,7 +304,7 @@ function renderIntro(item, word) {
 
 function renderCard(item, word) {
   if (item.phase === "ask") {
-    return `<div class="card-area">${label("exCard")}${wordHead(word)}</div>` + bottom(btn("flip", t("flip"), "primary"));
+    return `<div class="card-area">${label("exCard")}${wordHead(word, false)}</div>` + bottom(btn("flip", t("flip"), "primary"));
   }
   return `<div class="card-area">${label("exCard")}${wordHead(word)}${wordDetails(word)}</div>` +
     bottom(`<div class="grid4">` +
@@ -300,7 +337,7 @@ function resultHtml(item, word) {
 function renderChoice(item, word) {
   const opts = optionsHtml(item);
   if (item.phase === "ask") {
-    return `<div class="card-area">${label("exChoice")}${wordHead(word)}</div>` + bottom(opts);
+    return `<div class="card-area">${label("exChoice")}${wordHead(word, false)}</div>` + bottom(opts);
   }
   return `<div class="card-area">${label("exChoice")}${resultHtml(item, word)}${wordHead(word)}${wordDetails(word, item.qlang)}</div>` +
     bottom(opts + btn("next", t("next"), "primary"));
@@ -332,6 +369,7 @@ function renderType(item, word) {
       `<input class="type-input" type="text" lang="he" dir="rtl" inputmode="text" enterkeyhint="done"` +
       ` autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"` +
       ` placeholder="${esc(t("typePlaceholder"))}" aria-label="${esc(t("exType"))}" value="${esc(item.draft || "")}">` +
+      (item.hint ? `<p class="type-synonym" role="status">${esc(item.hint)}</p>` : "") +
       `<div class="row2">${btn("dontknow", t("again"))}<button type="submit" class="btn primary">${esc(t("checkBtn"))}</button></div>` +
       `<p class="muted small type-hint">${esc(t("typeKeyboardHint"))}</p>` +
       `</form></div>`;
@@ -387,6 +425,7 @@ function act(action, item) {
 
   if (action === "next") {
     if (item.type === "intro") {
+      wordState(item.id).multi = true;
       if (S.mode === "fast") insert({ id: item.id, type: pickCheck(word), steps: [], fastCheck: true }, FAST_GAP);
       else insert(followUp(item) || { id: item.id, type: "card", steps: [] });
     }
@@ -435,6 +474,13 @@ function act(action, item) {
     else {
       result = typing.check(typed, word, [...data.db.words.values()], !!data.settings().typoForgive);
       if (result.verdict === "empty") { input.focus(); return; }
+      if (result.verdict === "synonym") {
+        // не ошибка: подсказка и ещё попытка
+        item.hint = t("synonymHint");
+        item.draft = typed;
+        render(false);
+        return;
+      }
     }
     if (input) input.blur();
     item.typed = action === "dontknow" ? "" : typed.trim();
@@ -454,12 +500,14 @@ function markKnown(item) {
   const id = item.id;
   const snap = srs.snapshot(id);
   srs.review(id, Rating.Easy, { fast: true });
+  wordState(id).rated = true;
   next();
   toast(t("knownToast"), {
     action: t("undo"),
     onAction: () => {
       srs.restore(id, snap);
       if (S !== session) return;
+      wordState(id).rated = false;
       S.auto = null;
       if (S.current) S.queue.unshift(S.current);
       S.done = Math.max(0, S.done - 1);

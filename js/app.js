@@ -102,6 +102,7 @@ function renderTopics() {
   let info;
   if (!sel.length) info = t("chooseTopic");
   else if (!p.due && !p.fresh) info = t("nothingToDo");
+  else if (p.dueTotal > p.due) info = t("startInfoMore", { due: p.due, rest: p.dueTotal - p.due, new: p.fresh });
   else info = t("startInfo", { due: p.due, new: p.fresh });
 
   view.innerHTML =
@@ -294,7 +295,10 @@ function renderSettings() {
   view.innerHTML =
     `<div class="page"><h1>${esc(t("settingsTitle"))}</h1>` +
     `<div class="settings">` +
-    sw("nikud", t("showNikud")) + sw("translit", t("showTranslit")) +
+    sw("nikud", t("showNikud")) +
+    `<div class="setting column"><span class="setting-title">${esc(t("showTranslit"))}</span><div class="segmented">` +
+    data.TRANSLIT.map((v) => `<button type="button" data-tr="${v}" aria-pressed="${s.translit === v}">${esc(t("translit_" + v))}</button>`).join("") +
+    `</div></div>` +
     `<label class="setting switch-row"><span><span class="setting-title">${esc(t("canListen"))}</span>` +
     `<span class="setting-hint">${esc(listenHint)}</span></span>` +
     `<input type="checkbox" class="switch" id="listening" ${data.canListen() ? "checked" : ""}></label>` +
@@ -326,6 +330,9 @@ function renderSettings() {
     num.parentElement.querySelectorAll("[data-step]").forEach((b) => {
       b.onclick = () => { num.value = (Number(num.value) || 0) + Number(b.dataset.step); saveNum(); };
     });
+  });
+  view.querySelectorAll("[data-tr]").forEach((b) => {
+    b.onclick = () => { data.saveSettings({ translit: b.dataset.tr }); renderSettings(); };
   });
   view.querySelectorAll("[data-theme-set]").forEach((b) => {
     b.onclick = () => { data.saveSettings({ theme: b.dataset.themeSet }); applySettings(); renderSettings(); };

@@ -43,7 +43,19 @@ function oneEdit(a, b) {
   return a.length > b.length ? { typed: [i], target: [] } : { typed: [], target: [i] };
 }
 
-// verdict: empty | correct | typo | wrong
+// Части перевода: «игра, матч» → ["игра", "матч"].
+export const parts = (s) => String(s || "").toLowerCase().replace(/ё/g, "е")
+  .split(/[,;/()]+/).map((x) => x.trim()).filter(Boolean);
+const overlap = (a, b) => a.some((x) => b.includes(x));
+
+// Есть ли у двух слов общий перевод (основной или другое значение, по-русски или по-английски).
+export function sharesMeaning(a, b) {
+  const ru = (w) => [...parts(w.ru), ...parts(w.alt_ru)];
+  const en = (w) => [...parts(w.en), ...parts(w.alt_en)];
+  return overlap(ru(a), ru(b)) || overlap(en(a), en(b));
+}
+
+// verdict: empty | correct | synonym | typo | wrong
 export function check(input, word, allWords, forgive) {
   const typed = letters(input);
   if (!typed) return { verdict: "empty" };
@@ -51,9 +63,10 @@ export function check(input, word, allWords, forgive) {
   if (own.has(typed)) return { verdict: "correct", display: own.get(typed) };
   const [firstDisplay] = own.values();
   const wrong = { verdict: "wrong", display: firstDisplay };
+  // другое слово из списков: с общим переводом — «подходит по смыслу», иначе ошибка (не опечатка)
+  const other = allWords.find((w) => w.id !== word.id && forms(w).has(typed));
+  if (other) return sharesMeaning(word, other) ? { verdict: "synonym", other: other.id } : wrong;
   if (!forgive) return wrong;
-  // другое слово из списков — ошибка, а не опечатка
-  if (allWords.some((w) => w.id !== word.id && forms(w).has(typed))) return wrong;
   for (const [target, display] of own) {
     if (target.length <= 3) continue; // короткие слова — только точно
     const edit = oneEdit(typed, target);
