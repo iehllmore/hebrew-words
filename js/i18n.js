@@ -17,6 +17,60 @@ const STRINGS = {
     dueNow: "пора повторить",
     dueOn: "повтор {date}",
     learningMode: "Режим обучения:",
+    addTopic: "Добавить свою тему",
+    addTitle: "Своя тема",
+    updateTitle: "Обновить тему «{title}»",
+    guideTitle: "Как сделать свою тему",
+    guideStep1: "Составьте таблицу слов: сами по образцу или попросите ИИ — кнопка «Скопировать промпт для ИИ».",
+    guideStep2: "Сохраните таблицу как CSV в кодировке UTF-8 или просто скопируйте ответ ИИ целиком.",
+    guideStep3: "Выберите файл или вставьте текст ниже, проверьте и сохраните.",
+    guideSheet: "Пример оформления — Google Таблица",
+    guideSheetHint: "Сделайте копию, заполните своими словами и скачайте: «Файл → Скачать → CSV».",
+    copyPrompt: "Скопировать промпт для ИИ",
+    promptCopied: "Промпт скопирован. Вставьте его в чат с ИИ и замените [ТЕМА] и [ЧИСЛО СЛОВ].",
+    promptManual: "Не получилось скопировать автоматически — текст выделен, скопируйте его.",
+    downloadSample: "Скачать пример CSV",
+    storedLocally: "Свои темы хранятся только в этом браузере. Чтобы перенести их на другое устройство, используйте «Скачать прогресс».",
+    noVoice: "В этом браузере нет ивритского голоса: у ваших слов не будет звука и упражнения на слух. Встроенные темы звучат как обычно.",
+    chooseFile: "Выбрать файл CSV",
+    orPaste: "или вставьте текст (можно весь ответ ИИ):",
+    pastePlaceholder: "he,nikud,translit,ru,…",
+    parse: "Разобрать",
+    previewHeading: "Проверка",
+    previewTitle: "Название темы",
+    previewCount: "Будет сохранено слов: {n}",
+    previewFirst: "Первые слова:",
+    problemsTitle: "Что не так ({n}):",
+    moreProblems: "…и ещё {n}",
+    saveN: "Сохранить ({n})",
+    saveSkip: "Строки с ошибками ({n}) будут пропущены, остальные сохранятся.",
+    nothingToSave: "Нечего сохранить",
+    saved: "Тема сохранена. Слов: {n}.",
+    updated: "Тема обновлена. Слов: {n}. Прогресс совпавших слов сохранён.",
+    storageFull: "В браузере не хватило места — изменения не сохранены.",
+    myTopicDefault: "Моя тема",
+    mine: "моя",
+    topicMenu: "Действия с темой",
+    rename: "Переименовать",
+    renamePrompt: "Новое название темы:",
+    updateCsv: "Обновить из CSV",
+    downloadCsv: "Скачать CSV",
+    deleteTopic: "Удалить",
+    confirmDelete: "Удалить тему «{title}» ({n} слов) вместе с прогрессом этих слов? Это нельзя отменить.",
+    deleted: "Тема удалена.",
+    err_encoding: "Файл не в кодировке UTF-8, поэтому иврит не прочитать. Сохраните его так: Excel — «Сохранить как → CSV UTF-8 (разделитель — запятая)»; Google Таблицы — «Файл → Скачать → CSV»; Numbers или LibreOffice — экспорт в CSV, кодировка UTF-8. Или откройте файл, скопируйте всё и вставьте в поле ниже.",
+    err_noHeader: "Не нашлась строка заголовка с колонкой he. Первая строка таблицы должна быть такой: he,nikud,translit,ru,…",
+    err_noTrColumn: "В таблице нет колонки ru или en — нужен хотя бы один перевод.",
+    err_empty: "Пусто: нет ни строки.",
+    p_fields: "строка {line}: {got} полей вместо {want} (возможно, запятая внутри поля без кавычек) — пропущена",
+    p_noHe: "строка {line}: пустое поле he — пропущена",
+    p_noHebrew: "строка {line}: в he нет ивритских букв («{value}») — пропущена",
+    p_noTr: "строка {line}: у «{value}» нет перевода (ru или en) — пропущена",
+    p_dup: "строка {line}: «{value}» уже есть в строке {first} — пропущена",
+    p_tooMany: "со строки {line}: в теме не больше {max} слов, остальные не сохранятся",
+    p_letters: "строка {line}: у «{value}» буквы в he и nikud не совпадают",
+    p_words: "строка {line}: у «{value}» разное число слов в he и nikud",
+    p_unknown: "незнакомые колонки: {cols} — не используются",
     navSettings: "Настройки",
     loading: "Загрузка…",
     loadError: "Не удалось загрузить слова. Сайт нужно открывать через веб-сервер (см. README).",
@@ -129,6 +183,60 @@ const STRINGS = {
     dueNow: "due now",
     dueOn: "review {date}",
     learningMode: "Learning mode:",
+    addTopic: "Add your own topic",
+    addTitle: "Your own topic",
+    updateTitle: "Update topic “{title}”",
+    guideTitle: "How to make your own topic",
+    guideStep1: "Make a table of words: yourself, following the sample, or ask an AI — use “Copy prompt for AI”.",
+    guideStep2: "Save the table as CSV in UTF-8, or just copy the whole AI answer.",
+    guideStep3: "Choose the file or paste the text below, check it and save.",
+    guideSheet: "Sample layout — Google Sheet",
+    guideSheetHint: "Make a copy, fill in your words and download it: File → Download → CSV.",
+    copyPrompt: "Copy prompt for AI",
+    promptCopied: "Prompt copied. Paste it into an AI chat and replace [TOPIC] and [NUMBER OF WORDS].",
+    promptManual: "Could not copy automatically — the text is selected, copy it.",
+    downloadSample: "Download sample CSV",
+    storedLocally: "Your topics are stored only in this browser. To move them to another device, use “Download progress”.",
+    noVoice: "This browser has no Hebrew voice: your words will have no sound and no listening exercise. Built-in topics play as usual.",
+    chooseFile: "Choose a CSV file",
+    orPaste: "or paste the text (the whole AI answer is fine):",
+    pastePlaceholder: "he,nikud,translit,ru,…",
+    parse: "Check",
+    previewHeading: "Check",
+    previewTitle: "Topic name",
+    previewCount: "Words to save: {n}",
+    previewFirst: "First words:",
+    problemsTitle: "Problems ({n}):",
+    moreProblems: "…and {n} more",
+    saveN: "Save ({n})",
+    saveSkip: "Rows with errors ({n}) will be skipped, the rest will be saved.",
+    nothingToSave: "Nothing to save",
+    saved: "Topic saved: {n} words.",
+    updated: "Topic updated: {n} words. Progress of matching words is kept.",
+    storageFull: "Not enough space in the browser — changes were not saved.",
+    myTopicDefault: "My topic",
+    mine: "mine",
+    topicMenu: "Topic actions",
+    rename: "Rename",
+    renamePrompt: "New topic name:",
+    updateCsv: "Update from CSV",
+    downloadCsv: "Download CSV",
+    deleteTopic: "Delete",
+    confirmDelete: "Delete topic “{title}” ({n} words) together with the progress of these words? This cannot be undone.",
+    deleted: "Topic deleted.",
+    err_encoding: "The file is not UTF-8, so Hebrew cannot be read. Save it like this: Excel — Save As → CSV UTF-8 (Comma delimited); Google Sheets — File → Download → CSV; Numbers or LibreOffice — export to CSV with UTF-8 encoding. Or open the file, copy everything and paste it below.",
+    err_noHeader: "No header row with a “he” column was found. The first row of the table must be: he,nikud,translit,ru,…",
+    err_noTrColumn: "The table has no ru or en column — at least one translation is needed.",
+    err_empty: "Empty: there are no rows.",
+    p_fields: "row {line}: {got} fields instead of {want} (maybe a comma inside a field without quotes) — skipped",
+    p_noHe: "row {line}: empty “he” field — skipped",
+    p_noHebrew: "row {line}: no Hebrew letters in “he” (“{value}”) — skipped",
+    p_noTr: "row {line}: “{value}” has no translation (ru or en) — skipped",
+    p_dup: "row {line}: “{value}” is already in row {first} — skipped",
+    p_tooMany: "from row {line}: a topic has at most {max} words, the rest will not be saved",
+    p_letters: "row {line}: letters in he and nikud of “{value}” do not match",
+    p_words: "row {line}: he and nikud of “{value}” have a different number of words",
+    p_unknown: "unknown columns: {cols} — not used",
     navSettings: "Settings",
     loading: "Loading…",
     loadError: "Could not load words. Open the site through a web server (see README).",
@@ -245,25 +353,29 @@ export function t(key, params) {
   return s;
 }
 
-// Язык перевода для вопроса: английский, только если он есть у всех слов вопроса.
+// Язык перевода для вопроса: язык сайта, если перевод на нём есть у всех слов вопроса,
+// иначе второй язык (у своих тем перевод бывает только на одном).
 export function questionLang(words) {
-  return lang === "en" && words.every((w) => w.en) ? "en" : "ru";
+  const pref = lang === "en" ? "en" : "ru";
+  const other = pref === "en" ? "ru" : "en";
+  if (words.every((w) => w[pref])) return pref;
+  if (words.every((w) => w[other])) return other;
+  return pref;
 }
 
 export function meaning(word, l = questionLang([word])) {
-  return l === "en" ? word.en : word.ru;
+  return (l === "en" ? word.en || word.ru : word.ru || word.en) || "";
 }
 
-// Остальные поля: английская версия, если есть, иначе русская.
+// Остальные поля: на языке сайта, а если его нет — на втором языке.
+const EN_FIELD = {
+  translit: "translit_en", grammar: "grammar_en", example_ru: "example_en",
+  example2_ru: "example2_en", example3_ru: "example3_en", alt_ru: "alt_en",
+};
 export function field(word, name) {
-  if (lang === "en") {
-    const en = {
-      translit: "translit_en", grammar: "grammar_en", example_ru: "example_en",
-      example2_ru: "example2_en", example3_ru: "example3_en", alt_ru: "alt_en",
-    }[name];
-    if (en && word[en]) return word[en];
-  }
-  return word[name] || "";
+  const en = EN_FIELD[name];
+  if (!en) return word[name] || "";
+  return (lang === "en" ? word[en] || word[name] : word[name] || word[en]) || "";
 }
 
 export function topicTitle(topic) {

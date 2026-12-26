@@ -1,5 +1,6 @@
 // Слова, темы, настройки, скрытые слова и дневной лимит новых.
 import * as store from "./store.js";
+import * as usertopics from "./usertopics.js";
 
 export const db = {
   topics: [],          // из topics.json
@@ -33,6 +34,29 @@ export async function load() {
     db.topics.push(t);
     db.byTopic.set(t.id, list);
   });
+  reloadUserTopics();
+}
+
+// Свои темы из браузера: после встроенных, с пометкой user.
+export function reloadUserTopics() {
+  for (const t of db.topics.filter((x) => x.user)) {
+    for (const w of db.byTopic.get(t.id) || []) db.words.delete(w.id);
+    db.byTopic.delete(t.id);
+  }
+  db.topics = db.topics.filter((x) => !x.user);
+  for (const ut of usertopics.list()) {
+    const topic = { id: ut.id, title_ru: ut.title, title_en: ut.title, user: true };
+    const list = [];
+    for (const src of ut.words) {
+      if (!src || !src.id || !src.he || db.words.has(src.id)) continue;
+      const w = { ...src, tts: true, topic: ut.id };
+      db.words.set(w.id, w);
+      list.push(w);
+    }
+    topic.count = list.length;
+    db.topics.push(topic);
+    db.byTopic.set(topic.id, list);
+  }
 }
 
 // ---------- настройки ----------

@@ -5,7 +5,24 @@
       "file": "topics/hebrew_sports_and_games.csv",
       "title_ru": "Спорт и игры",
       "title_en": "Sports and games",
-      "count": 147
+      "count": 147,
+      "level": "ג"
+    },
+    {
+      "id": "hebrew_Gimel Mixed Pack",
+      "file": "topics/hebrew_Gimel Mixed Pack.csv",
+      "title_ru": "Гимель: разное",
+      "title_en": "Gimel mixed pack",
+      "level": "ג",
+      "count": 50
+    },
+    {
+      "id": "hebrew_character_traits",
+      "file": "topics/hebrew_character_traits.csv",
+      "title_ru": "Черты характера",
+      "title_en": "Character traits",
+      "level": "ג",
+      "count": 55
     }
   ]
 }

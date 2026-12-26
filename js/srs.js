@@ -74,6 +74,12 @@ export function review(id, rating, { fast = false, now = new Date() } = {}) {
   return result.card;
 }
 
+export function removeCards(ids) {
+  let changed = false;
+  for (const id of ids) if (cards[id]) { delete cards[id]; changed = true; }
+  if (changed) store.set("cards", cards);
+}
+
 // Для «Отменить»: снимок карточки и возврат к нему (null — слова ещё не было).
 export function snapshot(id) {
   return cards[id] ? JSON.parse(JSON.stringify(cards[id])) : null;

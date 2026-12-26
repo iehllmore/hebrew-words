@@ -1,6 +1,7 @@
 // Общие кусочки разметки.
 import { t, meaning, field } from "./i18n.js";
 import { settings, saveSettings } from "./data.js";
+import * as audio from "./audio.js";
 
 const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ESC[c]);
@@ -33,6 +34,20 @@ export function soundButtons(file, version, big = false) {
     `</span>`;
 }
 
+// 🔊/🐢 для слова или примера (part: word, ex, ex2, ex3): mp3 у встроенных, голос браузера у своих.
+// В атрибутах — только id слова, сам текст в разметку не попадает.
+export function soundFor(word, part = "word") {
+  if (!audio.hasSound(word, part)) return "";
+  if (!word.tts) {
+    const p = audio.PARTS[part];
+    return soundButtons(`${word.id}${p.suffix}.mp3`, word[p.key]);
+  }
+  const b = (slow) =>
+    `<button type="button" class="btn-sound" data-say="${esc(word.id)}" data-part="${part}"${slow ? ' data-slow="1"' : ""}` +
+    ` aria-label="${esc(t(slow ? "playSlow" : "play"))}" title="${esc(t(slow ? "playSlow" : "play"))}">${slow ? "🐢" : "🔊"}</button>`;
+  return `<span class="sound">${b(false)}${b(true)}</span>`;
+}
+
 export function displayHe(word) {
   return settings().nikud && word.nikud ? word.nikud : word.he;
 }
@@ -43,7 +58,7 @@ export function wordHead(word, revealed = true) {
   const mode = settings().translit;
   const tr = mode === "always" || (mode === "after" && revealed) ? field(word, "translit") : "";
   // 🔊 и 🐢 — столбиком слева, на уровне слова: не занимают места по высоте
-  const snd = soundButtons(`${word.id}.mp3`, word.audio);
+  const snd = soundFor(word, "word");
   return `<div class="word-head${snd ? " has-sound" : ""}">${snd}` +
     `<div class="word-main"><div class="word-he">${he(displayHe(word))}</div>` +
     (tr ? `<div class="translit">${esc(tr)}</div>` : "") +
@@ -59,7 +74,7 @@ export function wordDetails(word, qlang) {
     `<div class="meaning">${esc(meaning(word, qlang))}</div>` +
     (grammar ? `<div class="grammar">${mixed(grammar)}</div>` : "") +
     (word.example
-      ? `<div class="example">${exampleLine(word.example, `${word.id}_ex.mp3`, word.audio_ex)}` +
+      ? `<div class="example">${exampleLine(word.example, word, "ex")}` +
         (exTr ? `<div class="example-tr">${esc(exTr)}</div>` : "") + `</div>`
       : "") +
     moreHtml(word) +
@@ -69,22 +84,22 @@ export function wordDetails(word, qlang) {
 // Компактные подробности для «Списков слов»: грамматика, корень, примеры со звуком, другое значение.
 export function wordInfo(word) {
   const grammar = field(word, "grammar");
-  const ex = (text, tr, file, ver, label) => text
-    ? `<div class="example">${label ? `<div class="more-label">${esc(label)}</div>` : ""}${exampleLine(text, file, ver)}` +
+  const ex = (text, tr, part, label) => text
+    ? `<div class="example">${label ? `<div class="more-label">${esc(label)}</div>` : ""}${exampleLine(text, word, part)}` +
       (tr ? `<div class="example-tr">${esc(tr)}</div>` : "") + `</div>`
     : "";
   const alt = field(word, "alt_ru");
   return `<div class="word-info">` +
     (grammar ? `<div class="grammar">${mixed(grammar)}</div>` : "") +
     (word.root ? `<div class="root"><span class="more-label">${esc(t("root"))}</span>${he(word.root, "root-he")}</div>` : "") +
-    ex(word.example, field(word, "example_ru"), `${word.id}_ex.mp3`, word.audio_ex, t("example")) +
-    ex(word.example2, field(word, "example2_ru"), `${word.id}_ex2.mp3`, word.audio_ex2, t("example2")) +
+    ex(word.example, field(word, "example_ru"), "ex", t("example")) +
+    ex(word.example2, field(word, "example2_ru"), "ex2", t("example2")) +
     (alt ? altHtml(word, alt) : "") +
     `</div>`;
 }
 
-function exampleLine(text, file, version) {
-  const snd = soundButtons(file, version);
+function exampleLine(text, word, part) {
+  const snd = soundFor(word, part);
   return `<div class="example-he${snd ? " has-sound" : ""}">${snd}${he(text)}</div>`;
 }
 
@@ -99,7 +114,7 @@ function moreHtml(word) {
     (word.root ? `<div class="root"><span class="more-label">${esc(t("root"))}</span>${he(word.root, "root-he")}</div>` : "") +
     (word.example2
       ? `<div class="example"><div class="more-label">${esc(t("example2"))}</div>` +
-        exampleLine(word.example2, `${word.id}_ex2.mp3`, word.audio_ex2) +
+        exampleLine(word.example2, word, "ex2") +
         (ex2Tr ? `<div class="example-tr">${esc(ex2Tr)}</div>` : "") + `</div>`
       : "") +
     (alt ? altHtml(word, alt) : "") +
@@ -111,7 +126,7 @@ function altHtml(word, alt) {
   const ex3Tr = field(word, "example3_ru");
   return `<div class="example alt"><div class="more-label">${esc(t("altMeaning"))}</div>` +
     `<div class="alt-meaning">${esc(alt)}</div>` +
-    (word.example3 ? exampleLine(word.example3, `${word.id}_ex3.mp3`, word.audio_ex3) : "") +
+    (word.example3 ? exampleLine(word.example3, word, "ex3") : "") +
     (word.example3 && ex3Tr ? `<div class="example-tr">${esc(ex3Tr)}</div>` : "") +
     `</div>`;
 }

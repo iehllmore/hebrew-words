@@ -1,5 +1,6 @@
 // Всё хранение — в localStorage с префиксом "hebrew-words:".
-// Ключи: settings, cards, hidden, selected-topics (daily — от старых версий, не используется).
+// Ключи: settings, cards, hidden, selected-topics, lists-kind, migrations, user-topics
+// (daily — от старых версий, не используется).
 
 export const PREFIX = "hebrew-words:";
 const APP = "hebrew-words";
@@ -14,11 +15,15 @@ export function get(key, fallback) {
   }
 }
 
+// false — не сохранилось (в браузере не хватило места или хранилище запрещено).
+// Тогда же отправляется событие «hebrew-words:storage-full», сайт показывает предупреждение.
 export function set(key, value) {
   try {
     localStorage.setItem(PREFIX + key, JSON.stringify(value));
+    return true;
   } catch {
-    // переполнено или запрещено — сайт продолжает работать без сохранения
+    try { window.dispatchEvent(new CustomEvent("hebrew-words:storage-full", { detail: { key } })); } catch {}
+    return false;
   }
 }
 
@@ -50,9 +55,12 @@ export function validateImport(obj) {
   return null;
 }
 
+// Заменяет всё содержимым файла. Если в файле нет своих тем (старый файл) — свои темы остаются.
 export function importAll(obj) {
+  const keepUserTopics = obj.data["user-topics"] === undefined ? get("user-topics", null) : null;
   clearAll();
   for (const [k, v] of Object.entries(obj.data)) set(k, v);
+  if (keepUserTopics) set("user-topics", keepUserTopics);
 }
 
 export function clearAll() {

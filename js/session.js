@@ -5,7 +5,7 @@ import * as srs from "./srs.js";
 import { Rating } from "./srs.js";
 import * as audio from "./audio.js";
 import * as typing from "./typing.js";
-import { t, getLang, questionLang, meaning } from "./i18n.js";
+import { t, questionLang, meaning } from "./i18n.js";
 import { esc, he, wordHead, wordDetails, toast } from "./ui.js";
 import { parts } from "./typing.js";
 
@@ -71,7 +71,7 @@ const canType = () => !!data.settings().typing;
 
 // Все упражнения обычного режима для нового слова.
 function newSteps(w) {
-  return ["choice", "listen", "card", "type"].filter((type) => (type !== "listen" || w.audio));
+  return ["choice", "listen", "card", "type"].filter((type) => (type !== "listen" || audio.hasSound(w)));
 }
 
 // Следующий шаг; «на слух» и «печатать» пропускаются, если они сейчас выключены.
@@ -83,7 +83,7 @@ function followUp(item) {
 // Тип упражнения при повторении.
 function pickType(w, avoid) {
   let types = ["card", "choice"];
-  if (w.audio && data.canListen()) types.push("listen");
+  if (audio.hasSound(w) && data.canListen()) types.push("listen");
   if (canType()) types.push("type");
   if (avoid && types.length > 1) types = types.filter((x) => x !== avoid);
   return types[Math.floor(Math.random() * types.length)];
@@ -92,7 +92,7 @@ function pickType(w, avoid) {
 // Проверка нового слова в быстром режиме: выбор из 4 или на слух.
 function pickCheck(w) {
   const types = ["choice"];
-  if (w.audio && data.canListen()) types.push("listen");
+  if (audio.hasSound(w) && data.canListen()) types.push("listen");
   return types[Math.floor(Math.random() * types.length)];
 }
 
@@ -153,7 +153,7 @@ function answer(item, rating) {
 function autoNext(item, word) {
   const token = {};
   S.auto = token;
-  if (data.canListen() && item.type !== "listen") audio.play(`${word.id}.mp3`, word.audio);
+  if (data.canListen() && item.type !== "listen") audio.playWord(word);
   setTimeout(async () => {
     await audio.whenIdle();
     setTimeout(() => {
@@ -170,6 +170,8 @@ export function pos(w) {
   const g = `${w.grammar || ""} ${w.grammar_en || ""}`.toLowerCase();
   if (/глаг|выраж|verb|\bv\.|expr/.test(g)) return "verb";
   if (/прил|adj/.test(g)) return "adj";
+  if (/нареч|adv/.test(g)) return "adv";
+  if (/союз|предлог|conj|prep/.test(g)) return "func";
   return "noun";
 }
 
@@ -193,16 +195,18 @@ function buildOptions(word) {
   const other = data.activeWords(data.db.topics.map((x) => x.id).filter((id) => id !== word.topic));
   const pick = (list, match) => shuffle(list.filter((w) => (pos(w) === p) === match));
   const pool = [...pick(same, true), ...pick(other, true), ...pick(same, false), ...pick(other, false)];
-  const tryPick = (needEn) => {
+  const tryPick = (needLang) => {
     const chosen = [word];
     for (const c of pool) {
-      if (c.id === word.id || (needEn && !c.en) || conflicts(c, chosen)) continue;
+      if (c.id === word.id || (needLang && !c[needLang]) || (needLang && !word[needLang]) || conflicts(c, chosen)) continue;
       chosen.push(c);
       if (chosen.length === 4) return chosen;
     }
     return null;
   };
-  const picked = (getLang() === "en" && word.en && tryPick(true)) || tryPick(false);
+  // все варианты — с переводом на одном языке (у своих тем перевод бывает только на одном)
+  const ql = questionLang([word]);
+  const picked = tryPick(ql) || tryPick(ql === "en" ? "ru" : "en");
   return picked ? shuffle(picked.map((w) => w.id)) : null;
 }
 
@@ -230,7 +234,7 @@ function render(first) {
 
   // В упражнении «печатать» до ответа звука нет.
   if (first && data.canListen() && item.type !== "type" && (item.type === "listen" || data.settings().autoplay)) {
-    audio.play(`${word.id}.mp3`, word.audio);
+    audio.playWord(word);
   }
   window.scrollTo(0, 0);
   if (item.type === "type" && item.phase === "ask") {
@@ -349,11 +353,12 @@ function renderChoice(item, word) {
 function renderListen(item, word) {
   const opts = optionsHtml(item);
   if (item.phase === "ask") {
-    const v = esc(word.audio);
+    // у своих слов — голос браузера (data-say), у встроенных — mp3 (data-play)
+    const src = word.tts ? `data-say="${esc(word.id)}" data-part="word"` : `data-play="${esc(word.id)}.mp3" data-ver="${esc(word.audio)}"`;
     return `<div class="card-area">${label("exListen")}` +
       `<div class="listen">` +
-      `<button type="button" class="btn-listen" data-play="${esc(word.id)}.mp3" data-ver="${v}" aria-label="${esc(t("play"))}">🔊</button>` +
-      `<button type="button" class="btn-listen slow" data-play="${esc(word.id)}.mp3" data-ver="${v}" data-slow="1" aria-label="${esc(t("playSlow"))}">🐢</button>` +
+      `<button type="button" class="btn-listen" ${src} aria-label="${esc(t("play"))}">🔊</button>` +
+      `<button type="button" class="btn-listen slow" ${src} data-slow="1" aria-label="${esc(t("playSlow"))}">🐢</button>` +
       `</div>` +
       `<button type="button" class="btn-link" data-act="cant-listen">${esc(t("cantListen"))}</button>` +
       `</div>` + bottom(opts);
@@ -493,7 +498,7 @@ function act(action, item) {
     const ok = result.verdict === "correct" || result.verdict === "typo";
     answer(item, ok ? Rating.Good : Rating.Again);
     render(false);
-    if (result.verdict === "typo" && data.canListen()) audio.play(`${word.id}.mp3`, word.audio); // ждём нажатия
+    if (result.verdict === "typo" && data.canListen()) audio.playWord(word); // ждём нажатия
     else if (result.verdict === "correct" && S.mode === "fast") autoNext(item, word);
   }
 }

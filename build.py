@@ -297,6 +297,9 @@ def main():
         new_list.append(entry)
         if stem not in old_by_id:
             report.note(f"Новая тема «{entry['title_ru']}» ({file}). Название можно поправить в topics.json.")
+    # порядок тем на сайте: как был в topics.json, новые — в конце
+    old_order = [t.get("id") for t in old if isinstance(t, dict)]
+    new_list.sort(key=lambda e: old_order.index(e["id"]) if e["id"] in old_order else len(old_order))
     for gone in sorted(set(old_by_id) - {t[0] for t in topics}):
         report.note(f"Тема «{gone}» убрана из topics.json: её CSV больше нет (прогресс в браузере сохранится).")
     write_json(TOPICS_JSON, {"topics": new_list}, indent=2)

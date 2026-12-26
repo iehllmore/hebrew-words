@@ -5,7 +5,9 @@ import * as srs from "./srs.js";
 import * as audio from "./audio.js";
 import * as session from "./session.js";
 import { t, setLang, getLang, topicTitle, meaning } from "./i18n.js";
-import { esc, he, displayHe, soundButtons, toast, toggleMore, wordInfo } from "./ui.js";
+import * as usertopics from "./usertopics.js";
+import { renderAdd, downloadTopicCsv, refreshVoiceNote } from "./addtopic.js";
+import { esc, he, displayHe, soundFor, toast, toggleMore, wordInfo } from "./ui.js";
 
 const view = document.getElementById("view");
 const topbar = document.getElementById("topbar");
@@ -26,6 +28,11 @@ function selectedTopics() {
 
 function route() {
   return (location.hash.replace(/^#\/?/, "") || "topics").split("?")[0];
+}
+
+function routeQuery() {
+  const q = location.hash.split("?")[1] || "";
+  return new URLSearchParams(q);
 }
 
 function go(name) {
@@ -68,10 +75,45 @@ function render() {
     return renderLists();
   }
   if (name === "settings") return renderSettings();
+  if (name === "add") return renderAdd(view, routeQuery(), go);
   renderTopics();
 }
 
 // ---------- темы ----------
+let topicMenuOpen = null;
+
+const LEVELS = { "א": ["алеф", "Alef"], "ב": ["бет", "Bet"], "ג": ["гимель", "Gimel"], "ד": ["далет", "Dalet"], "ה": ["хей", "Hey"] };
+function levelName(level) {
+  const n = LEVELS[level];
+  return n ? n[getLang() === "en" ? 1 : 0] : "";
+}
+
+// Меню своей темы: переименовать, обновить из CSV, скачать CSV, удалить.
+function topicAction(action, id) {
+  const topic = usertopics.get(id);
+  if (!topic) return;
+  if (action === "rename") {
+    const title = prompt(t("renamePrompt"), topic.title);
+    if (title == null || !title.trim()) return;
+    if (!usertopics.rename(id, title.trim().slice(0, 60))) return;
+    data.reloadUserTopics();
+    renderTopics();
+  } else if (action === "update") {
+    topicMenuOpen = null;
+    location.hash = `#/add?update=${encodeURIComponent(id)}`;
+  } else if (action === "download") {
+    downloadTopicCsv(topic);
+  } else if (action === "delete") {
+    if (!confirm(t("confirmDelete", { title: topic.title, n: topic.words.length }))) return;
+    const ids = usertopics.remove(id);
+    srs.removeCards(ids);
+    data.unhide(ids);
+    topicMenuOpen = null;
+    data.reloadUserTopics();
+    renderTopics();
+    toast(t("deleted"));
+  }
+}
 function topicStats(topic) {
   const all = data.db.byTopic.get(topic.id) || [];
   const now = Date.now();
@@ -89,12 +131,29 @@ function renderTopics() {
   const topics = data.db.topics;
   const rows = topics.map((tp) => {
     const s = topicStats(tp);
-    return `<label class="topic">` +
+    const badges = (tp.level ? `<span class="badge level">${he(tp.level)} ${esc(levelName(tp.level))}</span>` : "") +
+      (tp.user ? `<span class="badge mine">${esc(t("mine"))}</span>` : "");
+    const label = `<label class="topic">` +
       `<input type="checkbox" data-topic="${esc(tp.id)}" ${sel.includes(tp.id) ? "checked" : ""}>` +
       `<span class="topic-body"><span class="topic-title">${esc(topicTitle(tp))}</span>` +
+      (badges ? `<span class="topic-badges">${badges}</span>` : "") +
       `<span class="topic-stats">${s.words} ${esc(t("words"))} · ${esc(t("learned"))} ${s.learned} · ` +
       `<span class="${s.due ? "accent" : ""}">${esc(t("due"))} ${s.due}</span>` +
       (s.hidden ? ` · ${esc(t("hiddenCount"))} ${s.hidden}` : "") + `</span></span></label>`;
+    if (!tp.user) return label;
+    const open = topicMenuOpen === tp.id;
+    return `<div class="topic-wrap">${label}` +
+      `<button type="button" class="topic-menu-btn" data-menu="${esc(tp.id)}" aria-expanded="${open}" aria-label="${esc(t("topicMenu"))}" title="${esc(t("topicMenu"))}">⋯</button>` +
+      (open
+        ? `<div class="topic-menu">` +
+          (audio.ttsKnown() && !audio.ttsReady() ? `<p class="note small">${esc(t("noVoice"))}</p>` : "") +
+          `<button type="button" class="btn" data-tm="rename" data-id="${esc(tp.id)}">${esc(t("rename"))}</button>` +
+          `<button type="button" class="btn" data-tm="update" data-id="${esc(tp.id)}">${esc(t("updateCsv"))}</button>` +
+          `<button type="button" class="btn" data-tm="download" data-id="${esc(tp.id)}">${esc(t("downloadCsv"))}</button>` +
+          `<button type="button" class="btn danger" data-tm="delete" data-id="${esc(tp.id)}">${esc(t("deleteTopic"))}</button>` +
+          `</div>`
+        : "") +
+      `</div>`;
   }).join("");
   const allChecked = topics.length > 0 && sel.length === topics.length;
   const mode = data.settings().mode === "fast" ? "fast" : "normal";
@@ -116,6 +175,7 @@ function renderTopics() {
         `<span class="topic-body"><span class="topic-title">${esc(t("allTopics"))}</span></span></label>`
       : "") +
     `<div class="topic-list">${rows}</div>` +
+    `<button type="button" class="btn add-topic" id="add-topic">＋ ${esc(t("addTopic"))}</button>` +
     `</div>` +
     `<div class="bottom-bar"><p class="bar-info">${esc(info)}</p>` +
     `<button type="button" class="btn primary" id="start" ${sel.length && (p.due || p.fresh) ? "" : "disabled"}>${esc(t("start"))}</button></div>`;
@@ -135,6 +195,11 @@ function renderTopics() {
     store.set("selected-topics", all.checked ? topics.map((x) => x.id) : []);
     renderTopics();
   };
+  document.getElementById("add-topic").onclick = () => go("add");
+  view.querySelectorAll("[data-menu]").forEach((b) => {
+    b.onclick = () => { topicMenuOpen = topicMenuOpen === b.dataset.menu ? null : b.dataset.menu; renderTopics(); };
+  });
+  view.querySelectorAll("[data-tm]").forEach((b) => { b.onclick = () => topicAction(b.dataset.tm, b.dataset.id); });
   document.getElementById("start").onclick = () => {
     renderTopbar("lesson");
     session.start(selectedTopics(), view, topbar, () => go("topics"));
@@ -249,14 +314,14 @@ function renderList() {
       const meta = wordMeta(w, kind);
       if (kind === "hidden") {
         return `<div class="hidden-row"><label class="hidden-check"><input type="checkbox" data-id="${esc(w.id)}" ${listsUi.checked.has(w.id) ? "checked" : ""}>${text(w)}</label>` +
-          (meta ? `<span class="word-meta">${meta}</span>` : "") + soundButtons(`${w.id}.mp3`, w.audio) + `</div>`;
+          (meta ? `<span class="word-meta">${meta}</span>` : "") + soundFor(w) + `</div>`;
       }
       // «Все слова», «Выученные»: по нажатию на строку под ней раскрываются подробности
       const open = listsUi.open.has(w.id);
       return `<div class="list-item${open ? " open" : ""}">` +
         `<div class="hidden-row" data-row="${esc(w.id)}" role="button" tabindex="0" aria-expanded="${open}">` +
         `<div class="hidden-check">${text(w)}</div>` + (meta ? `<span class="word-meta">${meta}</span>` : "") +
-        soundButtons(`${w.id}.mp3`, w.audio) + `</div>` +
+        soundFor(w) + `</div>` +
         `<div class="row-details"${open ? "" : " hidden"}>${open ? wordInfo(w) : ""}</div></div>`;
     }).join("")
     : `<p class="muted">${esc(empty)}</p>`;
@@ -369,6 +434,7 @@ function renderSettings() {
     if (!confirm(t("confirmReset"))) return;
     store.clearAll();
     srs.reload();
+    data.reloadUserTopics();
     applySettings();
     render();
     toast(t("resetOk"));
@@ -399,6 +465,7 @@ function importProgress(f) {
     if (!confirm(t("confirmUpload"))) return;
     store.importAll(obj);
     srs.reload();
+    data.reloadUserTopics();
     applySettings();
     render();
     toast(t("uploadOk"));
@@ -410,15 +477,32 @@ function importProgress(f) {
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-play]");
   if (b) audio.play(b.dataset.play, b.dataset.ver, b.dataset.slow === "1");
+  const say = e.target.closest("[data-say]");
+  if (say) {
+    const w = data.db.words.get(say.dataset.say);
+    if (w) audio.playPart(w, say.dataset.part || "word", say.dataset.slow === "1");
+  }
   const more = e.target.closest("[data-more]");
   if (more) toggleMore(more);
-  if (b || more) session.cancelAuto(); // читает или слушает — карточка не уходит сама
+  if (b || say || more) session.cancelAuto(); // читает или слушает — карточка не уходит сама
 });
 
 window.addEventListener("hashchange", render);
 
+// Не хватило места в браузере — предупредить.
+window.addEventListener("hebrew-words:storage-full", () => toast(t("storageFull"), { ms: 4000 }));
+
+// Голос браузера для своих тем появляется не сразу — перерисовать, когда станет ясно.
+function ttsChanged() {
+  if (route() === "lesson") session.refresh();
+  else if (route() === "add") refreshVoiceNote();
+  else render();
+}
+audio.onTtsReady(ttsChanged);
+
 async function main() {
   applySettings();
+  audio.initTts().then((ok) => { if (!ok) ttsChanged(); });
   try {
     await srs.init();
     await data.load();
