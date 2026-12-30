@@ -23,6 +23,30 @@
       "title_en": "Character traits",
       "level": "ג",
       "count": 55
+    },
+    {
+      "id": "Core Vocabulary (Bet)",
+      "file": "topics/Core Vocabulary (Bet).csv",
+      "title_ru": "Базовая лексика",
+      "title_en": "Core vocabulary",
+      "level": "ב",
+      "count": 17
+    },
+    {
+      "id": "hebrew_workout_cards бет-гимель",
+      "file": "topics/hebrew_workout_cards бет-гимель.csv",
+      "title_ru": "Тренировка: пилатес и йога",
+      "title_en": "Workout: Pilates and yoga",
+      "level": "ב-ג",
+      "count": 60
+    },
+    {
+      "id": "Hebrew Words — декабрьская тема - гимель",
+      "file": "topics/Hebrew Words — декабрьская тема - гимель.csv",
+      "title_ru": "Декабрьская тема",
+      "title_en": "December topic",
+      "level": "ג",
+      "count": 87
     }
   ]
 }

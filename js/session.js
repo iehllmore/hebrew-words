@@ -168,7 +168,7 @@ const overlap = (a, b) => a.some((x) => b.includes(x));
 // Часть речи по колонке grammar: глаголы (и глагольные выражения), прилагательные, остальное — существительные.
 export function pos(w) {
   const g = `${w.grammar || ""} ${w.grammar_en || ""}`.toLowerCase();
-  if (/глаг|выраж|verb|\bv\.|expr/.test(g)) return "verb";
+  if (/глаг|выраж|\bverb|\bv\.|expr/.test(g)) return "verb";
   if (/прил|adj/.test(g)) return "adj";
   if (/нареч|adv/.test(g)) return "adv";
   if (/союз|предлог|conj|prep/.test(g)) return "func";

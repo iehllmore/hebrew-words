@@ -83,9 +83,11 @@ function render() {
 let topicMenuOpen = null;
 
 const LEVELS = { "א": ["алеф", "Alef"], "ב": ["бет", "Bet"], "ג": ["гимель", "Gimel"], "ד": ["далет", "Dalet"], "ה": ["хей", "Hey"] };
-function levelName(level) {
-  const n = LEVELS[level];
-  return n ? n[getLang() === "en" ? 1 : 0] : "";
+// Уровень — буква или промежуток «ב-ג»: «ב–ג бет–гимель».
+function levelBadge(level) {
+  const letters = String(level).split("-");
+  const names = letters.map((x) => (LEVELS[x] || [])[getLang() === "en" ? 1 : 0]).filter(Boolean);
+  return `<span class="badge level">${he(letters.join("–"))} ${esc(names.join("–"))}</span>`;
 }
 
 // Меню своей темы: переименовать, обновить из CSV, скачать CSV, удалить.
@@ -131,7 +133,7 @@ function renderTopics() {
   const topics = data.db.topics;
   const rows = topics.map((tp) => {
     const s = topicStats(tp);
-    const badges = (tp.level ? `<span class="badge level">${he(tp.level)} ${esc(levelName(tp.level))}</span>` : "") +
+    const badges = (tp.level ? levelBadge(tp.level) : "") +
       (tp.user ? `<span class="badge mine">${esc(t("mine"))}</span>` : "");
     const label = `<label class="topic">` +
       `<input type="checkbox" data-topic="${esc(tp.id)}" ${sel.includes(tp.id) ? "checked" : ""}>` +
