@@ -3,3 +3,4 @@
 __pycache__/
 audio/*.tmp
 main.py
+voice-variants/

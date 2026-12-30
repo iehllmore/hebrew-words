@@ -231,7 +231,7 @@ function filteredWords(kind) {
   return wordsOf(kind).filter((w) => {
     if (listsUi.topic && w.topic !== listsUi.topic) return false;
     if (!q) return true;
-    return [w.he, w.nikud, w.ru, w.en, w.translit, w.translit_en, w.alt_ru, w.alt_en, w.id]
+    return [w.he, w.nikud, w.ru, w.en, w.translit, w.translit_en, w.alt_ru, w.alt_en, w.note_ru, w.note_en, w.id]
       .some((f) => normalize(f).includes(q));
   });
 }
@@ -486,7 +486,6 @@ document.addEventListener("click", (e) => {
   }
   const more = e.target.closest("[data-more]");
   if (more) toggleMore(more);
-  if (b || say || more) session.cancelAuto(); // читает или слушает — карточка не уходит сама
 });
 
 window.addEventListener("hashchange", render);

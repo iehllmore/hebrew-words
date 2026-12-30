@@ -5,6 +5,7 @@ export const COLUMNS = [
   "he", "nikud", "translit", "ru", "grammar", "emoji", "example", "example_ru",
   "en", "translit_en", "grammar_en", "example_en", "root",
   "example2", "example2_ru", "example2_en", "alt_ru", "alt_en", "example3", "example3_ru", "example3_en",
+  "note_ru", "note_en",
 ];
 const KNOWN = new Set([...COLUMNS, "say", "id"]);
 export const MAX_WORDS = 500;

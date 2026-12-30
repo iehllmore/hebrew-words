@@ -141,10 +141,22 @@ h2 { font-size: 1.15rem; margin: 28px 0 8px; }
 .quick-panel {
   width: calc(100% - 32px); max-width: 608px; margin: 0 auto 10px;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-  box-shadow: var(--shadow); overflow: hidden;
+  box-shadow: var(--shadow); overflow: hidden auto;
+  max-height: calc(100vh - 76px); max-height: calc(100dvh - 76px); /* телефон боком: панель прокручивается */
 }
 .quick-panel .setting { min-height: 52px; padding: 8px 16px; }
 .quick-panel[hidden] { display: none; }
+.report-toggle {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 52px; padding: 8px 16px;
+  border: 0; background: transparent; color: var(--muted); font-size: .95rem; text-align: left;
+}
+.report-flag { flex: none; }
+.report-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 16px 12px; }
+.report-kinds[hidden] { display: none; }
+.report-kinds button {
+  min-height: 44px; padding: 0 8px; border: 1px solid var(--border); border-radius: 12px;
+  background: transparent; color: var(--text); font-size: .95rem;
+}
 .btn-icon {
   border: 1px solid var(--border); background: var(--surface); border-radius: 12px;
   min-width: 44px; min-height: 44px; font-size: 1.1rem; flex: none;

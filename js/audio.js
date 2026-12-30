@@ -104,19 +104,6 @@ export function playPart(word, part = "word", slow = false) {
 
 export const playWord = (word, slow = false) => playPart(word, "word", slow);
 
-// Ждёт, пока звук или голос договорит (или не начнётся вовсе), но не дольше maxMs.
-export function whenIdle(maxMs = 8000) {
-  const start = Date.now();
-  return new Promise((resolve) => {
-    const tick = () => {
-      const speaking = synth && (synth.speaking || synth.pending);
-      if (((player.paused || player.ended) && !speaking) || Date.now() - start > maxMs) resolve();
-      else setTimeout(tick, 150);
-    };
-    tick();
-  });
-}
-
 export function stop() {
   try { player.pause(); } catch {}
   try { if (synth) synth.cancel(); } catch {}

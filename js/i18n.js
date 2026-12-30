@@ -139,8 +139,11 @@ const STRINGS = {
     less: "Свернуть ▴",
     root: "Корень",
     altMeaning: "Другое значение",
+    note: "Пояснение",
     example2: "Ещё пример",
     view: "Отображение",
+    report: "Сообщить об ошибке",
+    report_audio: "Озвучка", report_translation: "Перевод", report_nikud: "Огласовки", report_other: "Другое",
     canListen: "Можно слушать",
     canListenHint: "Упражнения на слух и автозвук.",
     listenPausedUntil: "Выключено до {time}",
@@ -305,8 +308,11 @@ const STRINGS = {
     less: "Less ▴",
     root: "Root",
     altMeaning: "Other meaning",
+    note: "Note",
     example2: "Another example",
     view: "Display",
+    report: "Report a mistake",
+    report_audio: "Audio", report_translation: "Translation", report_nikud: "Vowel marks", report_other: "Other",
     canListen: "Listening",
     canListenHint: "Listening exercises and autoplay.",
     listenPausedUntil: "Off until {time}",
@@ -371,6 +377,7 @@ export function meaning(word, l = questionLang([word])) {
 const EN_FIELD = {
   translit: "translit_en", grammar: "grammar_en", example_ru: "example_en",
   example2_ru: "example2_en", example3_ru: "example3_en", alt_ru: "alt_en",
+  note_ru: "note_en",
 };
 export function field(word, name) {
   const en = EN_FIELD[name];

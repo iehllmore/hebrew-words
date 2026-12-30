@@ -31,7 +31,8 @@ REQUIRED = ["id", "he", "ru"]
 OPTIONAL = ["nikud", "translit", "grammar", "emoji", "example", "example_ru",
             "say", "en", "translit_en", "grammar_en", "example_en",
             "root", "example2", "example2_ru", "example2_en",
-            "alt_ru", "alt_en", "example3", "example3_ru", "example3_en"]
+            "alt_ru", "alt_en", "example3", "example3_ru", "example3_en",
+            "note_ru", "note_en"]
 KNOWN = REQUIRED + OPTIONAL
 # Поля, которые попадают на сайт (say нужен только для озвучки).
 SITE_FIELDS = [c for c in KNOWN if c != "say"]
@@ -239,6 +240,10 @@ def main():
             if row["nikud"] and len(row["he"].split()) != len(row["nikud"].split()):
                 report.warn(f"{where} ({wid}): разное число слов в he ({len(row['he'].split())}) "
                             f"и nikud ({len(row['nikud'].split())}): «{row['he']}» / «{row['nikud']}»")
+            brackets = [c for c in ("ru", "en") if re.search(r"[()]", row[c])]
+            if brackets:
+                report.warn(f"{where} ({wid}): скобки в переводе — перенесите пояснение в note_ru / note_en: "
+                            + "; ".join(f"{c}=«{row[c]}»" for c in brackets))
             if not row["en"]:
                 no_en.append(wid)
 

@@ -5,6 +5,7 @@ import * as srs from "./srs.js";
 import { Rating } from "./srs.js";
 import * as audio from "./audio.js";
 import * as typing from "./typing.js";
+import { KINDS, canReport, reportUrl } from "./report.js";
 import { t, questionLang, meaning } from "./i18n.js";
 import { esc, he, wordHead, wordDetails, toast } from "./ui.js";
 import { parts } from "./typing.js";
@@ -32,7 +33,7 @@ export function start(topicIds, el, bar, onExit) {
   const fresh = active.filter((w) => !srs.hasCard(w.id)).slice(0, data.newPerLesson(mode));
   const queue = due.slice(0, MAX_REVIEWS).map((w) => ({ id: w.id, type: pickType(w), steps: [] }));
   for (const w of fresh) queue.push({ id: w.id, type: "intro", steps: mode === "fast" ? [] : newSteps(w) });
-  S = { mode, queue, current: null, done: 0, answers: 0, wrong: 0, onExit, auto: null, words: new Map() };
+  S = { mode, queue, current: null, done: 0, answers: 0, wrong: 0, onExit, words: new Map() };
   document.addEventListener("keydown", onKey);
   document.addEventListener("click", onOutsideClick);
   next();
@@ -43,11 +44,6 @@ export function stop() {
   document.removeEventListener("click", onOutsideClick);
   audio.stop();
   S = null;
-}
-
-// Человек читает или слушает (нажал «Подробнее», 🔊, Aa) — автопереход быстрого режима отменяется.
-export function cancelAuto() {
-  if (S) S.auto = null;
 }
 
 // Перерисовать (например, после смены языка).
@@ -101,7 +97,6 @@ function insert(item, gap = GAP) {
 }
 
 function next() {
-  S.auto = null;
   audio.stop();
   if (S.current) S.done++;
   S.current = S.queue.shift() || null;
@@ -147,19 +142,6 @@ function answer(item, rating) {
     srs.review(item.id, st.multi ? Rating.Good : rating, { fast: S.mode === "fast" });
     st.rated = true;
   }
-}
-
-// Быстрый режим, верный ответ: следующий экран сам, но после звука.
-function autoNext(item, word) {
-  const token = {};
-  S.auto = token;
-  if (data.canListen() && item.type !== "listen") audio.playWord(word);
-  setTimeout(async () => {
-    await audio.whenIdle();
-    setTimeout(() => {
-      if (S && S.auto === token && S.current === item) next();
-    }, 300);
-  }, 900);
 }
 
 // ---------- варианты ответа ----------
@@ -255,7 +237,36 @@ function renderTopbar() {
   renderPanel();
 }
 
-// Панель «Aa»: огласовки, транслитерация, можно слушать.
+const FLAG = `<svg class="report-flag" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">` +
+  `<path d="M3.5 14.5V2.5h9l-2.2 3 2.2 3h-9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+// Строка «Сообщить об ошибке». Само слово здесь не показываем: до ответа это подсказка.
+const reportRow = () =>
+  `<div class="report"><button type="button" class="report-toggle" aria-expanded="false" aria-controls="report-kinds">${FLAG}${esc(t("report"))}</button>` +
+  `<div class="report-kinds" id="report-kinds" hidden>` +
+  KINDS.map((k) => `<button type="button" data-report="${k}">${esc(t("report_" + k))}</button>`).join("") + `</div></div>`;
+
+function bindReport(panel) {
+  const toggle = panel.querySelector(".report-toggle");
+  if (!toggle) return;
+  const kinds = panel.querySelector(".report-kinds");
+  toggle.onclick = () => {
+    kinds.hidden = !kinds.hidden;
+    toggle.setAttribute("aria-expanded", String(!kinds.hidden));
+    if (!kinds.hidden) kinds.scrollIntoView({ block: "nearest" });
+  };
+  kinds.querySelectorAll("[data-report]").forEach((b) => {
+    b.onclick = () => {
+      const word = S.current && data.db.words.get(S.current.id);
+      if (!canReport(word)) return;
+      const topic = data.db.topics.find((x) => x.id === word.topic);
+      window.open(reportUrl(b.dataset.report, word, topic), "_blank", "noopener,noreferrer");
+      closePanel();
+    };
+  });
+}
+
+// Панель «Aa»: огласовки, транслитерация, можно слушать, сообщить об ошибке.
 function renderPanel() {
   let panel = topbar.querySelector(".quick-panel");
   if (!panel) {
@@ -276,7 +287,9 @@ function renderPanel() {
     `</div></div>`;
   panel.innerHTML = row("nikud", t("showNikud"), s.nikud) + trSeg +
     row("listening", t("canListen"), data.canListen(),
-      paused ? t("listenPausedUntil", { time: paused.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }) : "");
+      paused ? t("listenPausedUntil", { time: paused.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }) : "") +
+    (S.current && canReport(data.db.words.get(S.current.id)) ? reportRow() : "");
+  bindReport(panel);
   panel.querySelectorAll("[data-quick]").forEach((cb) => {
     cb.onchange = () => {
       if (cb.dataset.quick === "listening") data.setListening(cb.checked);
@@ -294,6 +307,10 @@ function onOutsideClick(e) {
   if (!S || !S.panelOpen) return;
   // кнопка внутри панели уже перерисовалась (её нет в документе) — это нажатие в панели, а не мимо
   if (!e.target.isConnected || e.target.closest(".quick-panel") || e.target.closest("[data-act=view]")) return;
+  closePanel();
+}
+
+function closePanel() {
   S.panelOpen = false;
   renderPanel();
   const b = topbar.querySelector("[data-act=view]");
@@ -425,7 +442,6 @@ function act(action, item) {
   if (!S) return;
   if (action === "exit") return S.onExit();
   if (action === "view") {
-    S.auto = null;
     S.panelOpen = !S.panelOpen;
     return renderTopbar();
   }
@@ -472,7 +488,8 @@ function act(action, item) {
     const ok = item.options[item.chosen] === item.id;
     answer(item, ok ? Rating.Good : Rating.Again);
     render(false);
-    if (ok && S.mode === "fast") autoNext(item, word);
+    // быстрый режим: верный ответ звучит (в «на слух» слово уже прозвучало)
+    if (ok && S.mode === "fast" && item.type !== "listen" && data.canListen()) audio.playWord(word);
     return;
   }
   if ((action === "check" || action === "dontknow") && item.type === "type" && item.phase === "ask") {
@@ -498,8 +515,7 @@ function act(action, item) {
     const ok = result.verdict === "correct" || result.verdict === "typo";
     answer(item, ok ? Rating.Good : Rating.Again);
     render(false);
-    if (result.verdict === "typo" && data.canListen()) audio.playWord(word); // ждём нажатия
-    else if (result.verdict === "correct" && S.mode === "fast") autoNext(item, word);
+    if ((result.verdict === "typo" || (result.verdict === "correct" && S.mode === "fast")) && data.canListen()) audio.playWord(word);
   }
 }
 
@@ -518,7 +534,6 @@ function markKnown(item) {
       srs.restore(id, snap);
       if (S !== session) return;
       wordState(id).rated = false;
-      S.auto = null;
       if (S.current) S.queue.unshift(S.current);
       S.done = Math.max(0, S.done - 1);
       S.current = item;

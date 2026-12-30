@@ -12,7 +12,8 @@ export function he(text, cls = "") {
 }
 
 // Смешанный текст («м.р., פעילויות גופניות»): ивритские куски оборачиваются.
-const HE_RUN = /[֐-׿](?:[֐-׿\s'"׳״\-־]*[֐-׿])?['׳]?/g;
+// Дефис предлога («ל-») остаётся внутри куска, иначе он окажется с другой стороны буквы.
+const HE_RUN = /[֐-׿](?:[֐-׿\s'"׳״\-־]*[֐-׿])?(?:['׳]|[-־](?![\p{L}\p{N}]))?/gu;
 export function mixed(text) {
   // Только иврит (например «נ', פעילויות גופניות») — одним блоком справа налево.
   if (/[֐-׿]/.test(text) && !/[A-Za-zА-Яа-яЁё]/.test(text)) return he(text);
@@ -81,7 +82,7 @@ export function wordDetails(word, qlang) {
     `</div>`;
 }
 
-// Компактные подробности для «Списков слов»: грамматика, корень, примеры со звуком, другое значение.
+// Компактные подробности для «Списков слов»: грамматика, пояснение, корень, примеры со звуком, другое значение.
 export function wordInfo(word) {
   const grammar = field(word, "grammar");
   const ex = (text, tr, part, label) => text
@@ -89,8 +90,10 @@ export function wordInfo(word) {
       (tr ? `<div class="example-tr">${esc(tr)}</div>` : "") + `</div>`
     : "";
   const alt = field(word, "alt_ru");
+  const note = field(word, "note_ru");
   return `<div class="word-info">` +
     (grammar ? `<div class="grammar">${mixed(grammar)}</div>` : "") +
+    (note ? noteHtml(note) : "") +
     (word.root ? `<div class="root"><span class="more-label">${esc(t("root"))}</span>${he(word.root, "root-he")}</div>` : "") +
     ex(word.example, field(word, "example_ru"), "ex", t("example")) +
     ex(word.example2, field(word, "example2_ru"), "ex2", t("example2")) +
@@ -103,14 +106,16 @@ function exampleLine(text, word, part) {
   return `<div class="example-he${snd ? " has-sound" : ""}">${snd}${he(text)}</div>`;
 }
 
-// «Подробнее»: корень, второй пример и другое значение. Открыто/закрыто — запоминается.
+// «Подробнее»: пояснение, корень, второй пример и другое значение. Открыто/закрыто — запоминается.
 function moreHtml(word) {
   const alt = field(word, "alt_ru");
-  if (!word.root && !word.example2 && !alt) return "";
+  const note = field(word, "note_ru");
+  if (!word.root && !word.example2 && !alt && !note) return "";
   const open = !!settings().moreOpen;
   const ex2Tr = field(word, "example2_ru");
   return `<button type="button" class="btn-more" data-more aria-expanded="${open}">${esc(t(open ? "less" : "more"))}</button>` +
     `<div class="more"${open ? "" : " hidden"}>` +
+    (note ? noteHtml(note) : "") +
     (word.root ? `<div class="root"><span class="more-label">${esc(t("root"))}</span>${he(word.root, "root-he")}</div>` : "") +
     (word.example2
       ? `<div class="example"><div class="more-label">${esc(t("example2"))}</div>` +
@@ -119,6 +124,12 @@ function moreHtml(word) {
       : "") +
     (alt ? altHtml(word, alt) : "") +
     `</div>`;
+}
+
+// Пояснение к переводу (note_ru / note_en); иврит внутри текста — отдельными кусками.
+function noteHtml(note) {
+  return `<div class="example alt"><div class="more-label">${esc(t("note"))}</div>` +
+    `<div class="alt-meaning">${mixed(note)}</div></div>`;
 }
 
 // Другое (неспортивное) значение слова и пример к нему.

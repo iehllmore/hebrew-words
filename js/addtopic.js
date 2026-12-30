@@ -10,7 +10,7 @@ import { esc, he, toast } from "./ui.js";
 
 // Пример оформления: Google-таблица автора сайта.
 export const SAMPLE_SHEET = "https://docs.google.com/spreadsheets/d/1mAvqd5igvW0A9WNLV0hbEAhudb8n5MRquGEUrI-navc/edit?gid=0#gid=0";
-const SAMPLE_IDS = ["sports-002", "sports-018"]; // со «другим значением» и без
+const SAMPLE_IDS = ["sports-002", "sports-128"]; // с «другим значением» и с пояснением
 
 const ui = { parsed: null, title: "", error: "", manual: false };
 
@@ -23,12 +23,12 @@ const COLUMN_HELP = {
     ["he", "слово на иврите без огласовок (обязательно)"],
     ["nikud", "то же слово с огласовками"],
     ["translit", "транслитерация русскими буквами, ударная гласная заглавной"],
-    ["ru", "перевод на русский (нужен ru или en)"],
+    ["ru", "перевод на русский, без скобок (нужен ru или en)"],
     ["grammar", "грамматика по-русски: род (ז' / נ'), множественное число, часть речи (глаг., прил.)"],
     ["emoji", "один подходящий эмодзи"],
     ["example", "короткий живой пример на иврите"],
     ["example_ru", "перевод примера на русский"],
-    ["en", "перевод на английский"],
+    ["en", "перевод на английский, без скобок"],
     ["translit_en", "транслитерация латиницей"],
     ["grammar_en", "грамматика по-английски (m., f., pl., v., adj.)"],
     ["example_en", "перевод примера на английский"],
@@ -36,17 +36,18 @@ const COLUMN_HELP = {
     ["example2, example2_ru, example2_en", "второй пример и его переводы"],
     ["alt_ru, alt_en", "другое частое значение слова (если есть, иначе пусто)"],
     ["example3, example3_ru, example3_en", "пример к другому значению (если есть)"],
+    ["note_ru, note_en", "короткое пояснение к переводу на русском и на английском: стиль, предлог, уточнение (если нужно, иначе пусто)"],
   ],
   en: [
     ["he", "the Hebrew word without vowel marks (required)"],
     ["nikud", "the same word with vowel marks"],
     ["translit", "transliteration in Russian letters (may be empty)"],
-    ["ru", "Russian translation (ru or en is required)"],
+    ["ru", "Russian translation, no brackets (ru or en is required)"],
     ["grammar", "grammar in Russian (may be empty)"],
     ["emoji", "one fitting emoji"],
     ["example", "a short natural example in Hebrew"],
     ["example_ru", "the example in Russian (may be empty)"],
-    ["en", "English translation"],
+    ["en", "English translation, no brackets"],
     ["translit_en", "transliteration in Latin letters, stressed vowel with an accent"],
     ["grammar_en", "grammar: gender (m./f.), plural, part of speech (v., adj.)"],
     ["example_en", "the example in English"],
@@ -54,6 +55,7 @@ const COLUMN_HELP = {
     ["example2, example2_ru, example2_en", "a second example and its translations"],
     ["alt_ru, alt_en", "another common meaning of the word (if any, otherwise empty)"],
     ["example3, example3_ru, example3_en", "an example for the other meaning (if any)"],
+    ["note_ru, note_en", "a short note to the translation in Russian and in English: style, preposition, clarification (if needed, otherwise empty)"],
   ],
 };
 
@@ -77,6 +79,7 @@ ${help}
 Rules:
 - Wrap a field in double quotes if it contains a comma.
 - Write word variants separated by a comma (תיקו, שוויון), never with "/".
+- No brackets in the translation (ru, en): put explanations in note_ru and note_en.
 - Leave a field empty if there is nothing to put there, but keep all the commas.
 - Every row must have the same number of fields as the header.
 
@@ -98,6 +101,7 @@ ${help}
 Правила:
 - Если в поле есть запятая, возьми поле в двойные кавычки.
 - Варианты слова пиши через запятую (תיקו, שוויון), не через «/».
+- В переводе (ru, en) не ставь скобки: пояснения пиши в note_ru и note_en.
 - Если поле нечем заполнить, оставь его пустым, но все запятые сохрани.
 - В каждой строке столько же полей, сколько в заголовке.
 
